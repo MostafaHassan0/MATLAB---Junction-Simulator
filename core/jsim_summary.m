@@ -23,6 +23,19 @@ for j = 1:dev.nL-1
     txt{end+1} = sprintf('   Vbi = %.3f V, applied (forward +) = %+.3f V, total drop = %.3f V', J0.Vbi, dev.V(j), J.Vt);
     txt{end+1} = sprintf('   depletion approx: x_left = %.4g um, x_right = %.4g um, W = %.4g um', J.x1*1e4, J.x2*1e4, J.W*1e4);
     txt{end+1} = sprintf('   peak field (approx) = %.3g kV/cm, Cj = %.3g nF/cm^2', J.Emax/1e3, J.Cj*1e9);
+    D = dev.BD(j);
+    if D.BV == 0
+        txt{end+1} = '   breakdown: field above critical without bias, tunnelling expected';
+    elseif isinf(D.BV)
+        txt{end+1} = '   breakdown estimate: above 1e5 V';
+    elseif ~isnan(D.BV)
+        txt{end+1} = sprintf('   breakdown estimate: BV = %.3g V reverse (%s), peak field there = %.3g kV/cm', D.BV, D.mech, D.Emax/1e3);
+        txt{end+1} = sprintf('      needs depletion x_left = %.3g um, x_right = %.3g um', D.x1*1e4, D.x2*1e4);
+        if ~strcmp(D.mech, 'avalanche'), txt{end+1} = '      low BV: tunnelling matters, the avalanche estimate is unreliable'; end
+        if D.est, txt{end+1} = '      rough: a critical field is scaled from another material'; end
+        if dev.isBJT && j == 2, txt{end+1} = '      this is BV_CBO; the open-base limit BV_CEO is lower (not estimated)'; end
+        for k = D.thin, txt{end+1} = sprintf('      layer %d (%s) would be fully depleted first: real limit is lower', k, L(k).name); end
+    end
 end
 i = R.x > 0; Ek = max(abs(R.E))/1e3;
 txt{end+1} = sprintf('Numerical peak |field| = %.3g kV/cm (Poisson, %d Newton iterations)', Ek, R.iter);

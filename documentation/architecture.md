@@ -49,7 +49,7 @@ cfg.grade(j).w       % grading width, nm
 
 ### `dev` - the device (from `jsim_build_device`)
 
-`dev.nL`, `dev.L(k)` (material constants and derived per-layer values), `dev.J(j)` (junction at the applied bias), `dev.J0(j)` (at equilibrium), `dev.G(j)` (junction profile, see [core/grading.md](core/grading.md)), `dev.V`, `dev.xi` (interfaces), `dev.Ltot`, `dev.kind`, `dev.isBJT`, `dev.warn`, and later `dev.punch`. Field-by-field description: [core/build_device.md](core/build_device.md) and [core/junction.md](core/junction.md).
+`dev.nL`, `dev.L(k)` (material constants and derived per-layer values), `dev.J(j)` (junction at the applied bias), `dev.J0(j)` (at equilibrium), `dev.G(j)` (junction profile, see [core/grading.md](core/grading.md)), `dev.BD(j)` (breakdown estimate, see [core/breakdown.md](core/breakdown.md)), `dev.V`, `dev.xi` (interfaces), `dev.Ltot`, `dev.kind`, `dev.isBJT`, `dev.warn`, and later `dev.punch`. Field-by-field description: [core/build_device.md](core/build_device.md) and [core/junction.md](core/junction.md).
 
 ### `R` - the answer (from `jsim_simulate`)
 

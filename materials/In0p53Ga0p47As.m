@@ -14,6 +14,10 @@ m.mu_n  = struct('mu_max', 12000,  'mu_min', 1000,  'N_ref', 1.0e17, 'alpha', 0.
 m.mu_p  = struct('mu_max', 300, 'mu_min', 50, 'N_ref', 1.0e17, 'alpha', 0.5);
 % SRH lifetime: tau(N) = tau0 / (1 + N/N_srh)   (s)
 m.tau_n0 = 1e-9;  m.tau_p0 = 1e-9;  m.N_srh = 1e19;  % III-V: radiative/Auger dominate, weak SRH doping dependence
+% Critical field at N = 1e16 cm^-3 (V/cm), for the breakdown estimate (jsim_breakdown):
+%   Ec(N) = Ec16 (N/1e16)^(1/8).  Ec16_est = true means scaled, not measured.
+% Source: Hollis et al., SAND2020-13717C (osti.gov/servlets/purl/1835966), normalised data.
+m.Ec16 = 2.8e5;  m.Ec16_est = false;
 % Intrinsic density computed from Nc, Nv and Eg (cm^-3); set ni_override to
 % a number to force a value (Nc and Nv are then scaled by the same factor).
 m.ni = sqrt(m.Nc*m.Nv)*exp(-m.Eg/(2*0.025852));

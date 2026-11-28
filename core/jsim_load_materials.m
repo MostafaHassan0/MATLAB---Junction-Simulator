@@ -14,6 +14,11 @@ for k = 1:numel(d)
         s = m.ni_override/m.ni;          % keep Ei where it is, scale both DOS
         m.Nc = m.Nc*s; m.Nv = m.Nv*s; m.ni = m.ni_override;
     end
+    if ~isfield(m, 'Ec16') || isempty(m.Ec16)   % no critical field given: scale from Si
+        m.Ec16 = 3.7e5*(m.Eg/1.12)^1.84; m.Ec16_est = true;
+    elseif ~isfield(m, 'Ec16_est')
+        m.Ec16_est = false;
+    end
     m = orderfields(m);
     if isempty(M), M = m; else, M(end+1) = m; end %#ok<AGROW>
 end

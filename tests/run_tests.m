@@ -46,3 +46,23 @@ check('1 nm grade: same Poisson peak field', max(abs(R6.E)), max(abs(R2.E)), 0.0
 R7 = jsim_simulate(jsim_config(M, {'InP','In0.53Ga0.47As'}, 'np', [1e17 1e17], 0, [], {'composition'}, 30));
 check('graded composition: steps in Ec below 20 meV', double(max(abs(diff(R7.Ec))) < 0.02), 1, 0);
 check('abrupt heterojunction: step in Ec (eV)', max(abs(diff(R3.Ec))), abs(R3.dev.J(1).dEc), 0.05);
+% 8) breakdown estimate: critical field Ec = Ec16 (N/1e16)^(1/8) with N = NaNd/(Na + Nd)
+%    for a two-sided homojunction, so BV = eps Ec^2/(2 q N) - Vbi
+Ec16 = L(1).Ec16; Neff = Na*Nd/(Na + Nd); EcN = Ec16*(Neff/1e16)^(1/8);
+check('breakdown: BV = eps Ec^2/(2 q Neff) - Vbi (V)', R.dev.BD(1).BV, es*EcN^2/(2*q*Neff) - R.dev.J0(1).Vbi, 0.002);
+check('breakdown: peak field at BV = Ec(Neff) (V/cm)', R.dev.BD(1).Emax, EcN, 0.002);
+Ra = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e20 1e15], 0));
+Rb = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e20 1e16], 0));
+check('breakdown: total voltage scales as N^(-3/4)', (Ra.dev.BD(1).BV + Ra.dev.J0(1).Vbi)/(Rb.dev.BD(1).BV + Rb.dev.J0(1).Vbi), 10^0.75, 0.002);
+% linearly graded: A E0^7 W * int_0^1 (1 - u^2)^7 du = 1 (the integral is 0.318260)
+D = R5.dev.BD(1); Wb = D.x1 + D.x2; Aion = 8*q*1e16/(es*Ec16^8);
+check('breakdown, graded: ionisation integral', Aion*D.Emax^7*Wb*0.318260, 1, 0.005);
+Rw = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e17 1e16], -100));
+check('breakdown: warning at 100 V reverse', double(any(~cellfun(@isempty, strfind(Rw.dev.warn, 'ABOVE')))), 1, 0);
+check('breakdown: no warning at 5 V reverse', double(any(~cellfun(@isempty, strfind(R2.dev.warn, 'breakdown')))) + 1, 1, 0);
+% 9) the Si material file reproduces Muller & Kamins 3rd ed.
+check('book: Si ni, Table 1.3 (cm^-3)', ni, 1.45e10, 0.001);
+R9 = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e18 1e15], 0));
+check('book: built-in voltage example p. 187 (V)', R9.dev.J0(1).Vbi, 0.753, 0.005);
+check('book: BV at 1e16, Table 4.1 (V)', Rb.dev.BD(1).BV, 63, 0.02);
+check('book: BV at 1e15, Table 4.1 (V)', Ra.dev.BD(1).BV, 350, 0.02);

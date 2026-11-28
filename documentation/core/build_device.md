@@ -89,6 +89,8 @@ Widths are rounded up to 0.01 um. If you untick the box, your typed widths are u
 
 `dev.isBJT` is true for 3-layer `npn`/`pnp`.
 
+The last step calls `jsim_breakdown`, which adds the breakdown estimates `dev.BD(j)` ([breakdown.md](breakdown.md)).
+
 ## Output `dev`
 
 `dev.nL`, `dev.L(k)` (all fields above plus `EF`, `width` in cm, `Wum` in um), `dev.V`, `dev.J`, `dev.J0`, `dev.xi`, `dev.Ltot`, `dev.kind`, `dev.isBJT`, `dev.warn` (cell array of messages). `jsim_solve_poisson` later adds `dev.punch`.

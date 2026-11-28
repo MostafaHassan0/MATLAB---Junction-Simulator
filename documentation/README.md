@@ -23,6 +23,7 @@ Each file in the project's `core/` folder has a page here. They are listed in th
 | [core/build_device.md](core/build_device.md) | `jsim_build_device` | per-layer constants, band offsets, bias as Fermi levels, automatic widths, device type |
 | [core/junction.md](core/junction.md) | `jsim_junction` | $V_{bi}$, depletion widths, peak field, $C_j$ of one junction |
 | [core/grading.md](core/grading.md) | `jsim_grading`, `jsim_ramp` | abrupt and graded (doping, composition) junction profiles |
+| [core/breakdown.md](core/breakdown.md) | `jsim_breakdown` | doping-based breakdown voltage estimate and warning |
 | [core/solve_poisson.md](core/solve_poisson.md) | `jsim_solve_poisson` | quasi-Fermi levels, Newton solution of Poisson's equation, bands, field, charge, carriers, region classification |
 | [core/iv.md](core/iv.md) | `jsim_iv` | diode and transistor currents |
 | [core/cv.md](core/cv.md) | `jsim_cv` | depletion capacitance versus voltage |

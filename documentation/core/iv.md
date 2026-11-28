@@ -68,7 +68,7 @@ Figures of merit at the operating point:
 | current gain $\beta$ | $J_C/J_B$ |
 | neutral base width | $W_B$ |
 
-In a heterojunction bipolar transistor the emitter has a wider gap, so the minority-carrier density $m_{0,E}$ (holes in an n-type emitter) is tiny and $\gamma \to 1$ even when the base is doped more heavily than the emitter. That does not mean the HBT presets have a larger $\beta$: the SHBT preset gives about 314 with a $10^{19}$ cm^-3 base, while the Si npn preset gives about 2200 with a $10^{17}$ cm^-3 base. The benefit is keeping a useful $\beta$ with a heavily doped, low-resistance base. (The Si value is also optimistic, because bandgap narrowing in the $10^{19}$ emitter is not modelled.)
+In a heterojunction bipolar transistor the emitter has a wider gap, so the minority-carrier density $m_{0,E}$ (holes in an n-type emitter) is tiny and $\gamma \to 1$ even when the base is doped more heavily than the emitter. That does not mean the HBT presets have a larger $\beta$: the SHBT preset gives about 314 with a $10^{19}$ cm^-3 base, while the Si npn preset gives about 2100 with a $10^{17}$ cm^-3 base. The benefit is keeping a useful $\beta$ with a heavily doped, low-resistance base. (The Si value is also optimistic, because bandgap narrowing in the $10^{19}$ emitter is not modelled.)
 
 ### What is computed
 
@@ -81,4 +81,4 @@ The depletion widths come from the graded profile; nothing else in the formulas 
 
 ## Limits
 
-The ideal-diffusion formulas assume low injection and uniform doping inside each layer. There is no Kirk effect, no emitter series resistance, no thermionic limit at a spike (so the DHBT spike does not reduce the current), no bandgap narrowing and no breakdown.
+The ideal-diffusion formulas assume low injection and uniform doping inside each layer. There is no Kirk effect, no emitter series resistance, no thermionic limit at a spike (so the DHBT spike does not reduce the current), no bandgap narrowing and no breakdown current (see [breakdown.md](breakdown.md) for the voltage estimate).

@@ -43,7 +43,8 @@ for k = 1:nL
         L.m0 = L.p0; L.Dm = L.Dp; L.Lm = L.Lp; L.taum = L.taup;
     end
     L.tau_gr = sqrt(L.taun*L.taup);
-    L.Wum = c.W; L.EF = 0; L.width = NaN;
+    L.Ec16 = m.Ec16; L.Ec16_est = m.Ec16_est;      % critical field (breakdown estimate)
+    L.Wum = c.W; L.EF = 0; L.width = NaN; L.auto = isnan(c.W) || c.W <= 0;
     if k == 1, dev.L = L; else, dev.L(k) = L; end
     if L.eta > 0
         dev.warn{end+1} = sprintf('layer %d (%s) is degenerate: EF is %.0f meV inside the %s band', ...
@@ -90,6 +91,7 @@ for k = 1:nL
 end
 dev.xi = cumsum([dev.L.width]); dev.xi = dev.xi(1:end-1);   % interfaces (cm)
 dev.Ltot = sum([dev.L.width]);
+dev = jsim_breakdown(dev, C);                  % breakdown voltage estimates
 % device classification
 t = [dev.L.type];
 if nL == 2

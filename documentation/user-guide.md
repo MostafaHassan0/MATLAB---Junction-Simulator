@@ -89,6 +89,7 @@ Built-in presets: Si pn diode (equilibrium, 0.5 V forward, 5 V reverse), N-AlGaA
 | a *Simulation error* alert | read the message; most often a bad doping value |
 | "forward bias reaches V_bi" | the depletion approximation fails; lower the forward bias |
 | "forward bias too high for the graded depletion approximation" | the ramp is too wide for this bias; use a narrower grade or less forward bias |
+| "reverse bias ... is ABOVE the estimated breakdown voltage" | a real junction would break down; the plotted current does not include it ([core/breakdown.md](core/breakdown.md)) |
 | "grading width reduced" | the grade did not fit the hand-set layer widths |
 | "layer is degenerate" | $E_F$ is inside a band: the plots are still valid (Fermi-Dirac statistics), but textbook formulas lose accuracy |
 | "A layer is fully depleted (punch-through)" | a layer is too thin for its bias; make it wider or lower the reverse bias |

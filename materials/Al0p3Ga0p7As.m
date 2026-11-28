@@ -14,6 +14,11 @@ m.mu_n  = struct('mu_max', 2300,  'mu_min', 300,  'N_ref', 1.0e17, 'alpha', 0.5)
 m.mu_p  = struct('mu_max', 145, 'mu_min', 30, 'N_ref', 1.0e17, 'alpha', 0.5);
 % SRH lifetime: tau(N) = tau0 / (1 + N/N_srh)   (s)
 m.tau_n0 = 1e-8;  m.tau_p0 = 1e-8;  m.N_srh = 1e19;  % III-V: radiative/Auger dominate, weak SRH doping dependence
+% Critical field at N = 1e16 cm^-3 (V/cm), for the breakdown estimate (jsim_breakdown):
+%   Ec(N) = Ec16 (N/1e16)^(1/8).  Ec16_est = true means scaled, not measured.
+% Source: Hollis et al., SAND2020-13717C (osti.gov/servlets/purl/1835966), trend Ec ~ Eg^1.84,
+% scaled from its GaAs value. No measured value was found for this alloy: rough.
+m.Ec16 = 5.4e5*(m.Eg/1.424)^1.84;  m.Ec16_est = true;
 % Intrinsic density computed from Nc, Nv and Eg (cm^-3); set ni_override to
 % a number to force a value (Nc and Nv are then scaled by the same factor).
 m.ni = sqrt(m.Nc*m.Nv)*exp(-m.Eg/(2*0.025852));

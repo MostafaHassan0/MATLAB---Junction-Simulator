@@ -31,14 +31,14 @@ The numerical solution (solid curves) includes everything in step 5: smooth edge
 
 - **No self-consistent transport.** The quasi-Fermi levels are imposed (Shockley), not obtained from the continuity equations. This is fine at low injection and fails at high injection. The app warns when forward bias reaches $V_{bi}$.
 - **No thermionic emission or tunnelling** at a conduction-band spike. The DHBT spike appears on the band diagram but does not reduce the I-V.
-- **Not modelled:** bandgap narrowing, incomplete ionisation, impact ionisation (breakdown), velocity saturation, the Kirk effect, series resistance, surface effects, diffusion capacitance.
+- **Not modelled:** bandgap narrowing, incomplete ionisation, breakdown current (the app only estimates the breakdown voltage and warns, see [core/breakdown.md](core/breakdown.md)), velocity saturation, the Kirk effect, series resistance, surface effects, diffusion capacitance.
 - **Grading is limited to the junctions.** Layers are uniform away from them. In the I-V, grading enters only through the depletion widths. See [core/grading.md](core/grading.md).
 - **Temperature fixed at 300 K.** All material files are 300 K values.
 - **Ternary and strained-alloy parameters are approximate.** Check them before using results in a report.
-- **Si uses $n_i \approx 1.1\times10^{10}$ cm^-3** (Sze). The Muller & Kamins book uses $1.45\times10^{10}$. See `ni_override` in [materials.md](materials.md).
+- **Si uses the Muller & Kamins values**, with $n_i = 1.45\times10^{10}$ cm^-3. Modern measurements give about $1\times10^{10}$, as the book notes under Table 1.3. See [materials.md](materials.md).
 - **Isotype junctions:** the depletion approximation covers only the depleted side; there is no C-V or I-V.
 - **Degenerate layers** (Fermi level inside a band) are handled by the Fermi-Dirac statistics in the numerical solution, but the depletion approximation assumes the Boltzmann regime.
 
 ## Further reading
 
-The formulas follow Muller & Kamins, *Device Electronics for Integrated Circuits*, Ch. 4 (pn junction electrostatics, in heterojunction form) and Ch. 5 (diode current), and the Ebers-Moll / Gummel treatment of the bipolar transistor. Material data come from Sze & Ng and the Ioffe Institute database; the InP/InGaAs band offset is from Forrest et al., Appl. Phys. Lett. 1984.
+The formulas follow Muller & Kamins, *Device Electronics for Integrated Circuits*, Ch. 4 (pn junction electrostatics, in heterojunction form) and Ch. 5 (diode current), and the Ebers-Moll / Gummel treatment of the bipolar transistor. Silicon uses the Muller & Kamins data; the other materials come from Sze & Ng and the Ioffe Institute database; the InP/InGaAs band offset is from Forrest et al., Appl. Phys. Lett. 1984.

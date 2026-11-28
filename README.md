@@ -2,7 +2,7 @@
 
 An interactive MATLAB app for exploring semiconductor junctions and bipolar transistors. Pick two or three materials, set the doping of each layer and the bias on each junction, and the app solves Poisson's equation numerically and draws the band diagram, field, charge, carrier densities, I-V and C-V, next to the textbook depletion approximation.
 
-Made for ELEC 6221.
+Made for Concordia Univeristy course ELEC 6221.
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=MostafaHassan0/MATLAB---Junction-Simulator)
 
@@ -18,7 +18,7 @@ Made for ELEC 6221.
 | Band line-up | $\chi$, $E_g$, $\Delta E_c$, $\Delta E_v$ before the layers touch |
 | I-V | diode (log and linear) or transistor (Gummel plot, output curves) |
 | C-V | $C_j$ and $1/C_j^2$ of each pn junction |
-| Summary | $V_{bi}$, depletion widths, peak field, $C_j$, current, $\beta$ |
+| Summary | $V_{bi}$, depletion widths, peak field, $C_j$, estimated breakdown voltage, current, $\beta$ |
 
 Every plot against position is shaded the same way:
 
@@ -108,7 +108,7 @@ Everything is explained in [documentation/](documentation/README.md):
 
 ## Materials
 
-Each material is one file in `materials/` (300 K values): band gap, electron affinity, permittivity, densities of states, mobility and lifetime parameters. Included: Si, Ge, GaAs, Al0.3Ga0.7As, In0.53Ga0.47As, InP, Ga0.51In0.49P, In0.52Al0.48As and strained Si0.8Ge0.2. Band offsets follow Anderson's rule unless a measured value is listed in `materials/pairs/band_offsets.m` (InP/InGaAs, InAlAs/InGaAs, AlGaAs/GaAs). To add a material, copy `Si.m`, rename it, change the numbers and restart the app; see [materials.md](documentation/materials.md). Values for the ternaries are approximate, so check them against the Ioffe database before quoting results.
+Each material is one file in `materials/` (300 K values): band gap, electron affinity, permittivity, densities of states, mobility and lifetime parameters. Included: Si, Ge, GaAs, Al0.3Ga0.7As, In0.53Ga0.47As, InP, Ga0.51In0.49P, In0.52Al0.48As and strained Si0.8Ge0.2. Band offsets follow Anderson's rule unless a measured value is listed in `materials/pairs/band_offsets.m` (InP/InGaAs, InAlAs/InGaAs, AlGaAs/GaAs). To add a material, copy `GaAs.m`, rename it, change the numbers and restart the app; see [materials.md](documentation/materials.md). Values for the ternaries are approximate, so check them against the Ioffe database before quoting results.
 
 ## Project layout
 
@@ -133,4 +133,4 @@ run('tests/run_examples.m')   % simulates four devices and saves PNGs to figs/
 
 ## Limits
 
-The model is 1-D at 300 K, with uniform layers joined by abrupt or graded junctions. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown, Kirk effect or series resistance. Si uses $n_i \approx 1.1\times10^{10}$ cm^-3 (Sze) while the Muller & Kamins book uses $1.45\times10^{10}$; set `ni_override` in `materials/Si.m` to match the book. Full list: [physics-and-limits.md](documentation/physics-and-limits.md).
+The model is 1-D at 300 K, with uniform layers joined by abrupt or graded junctions. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown current, Kirk effect or series resistance. The breakdown voltage is a [doping-based estimate](documentation/core/breakdown.md) with a warning, good to tens of percent. Si uses the values of the Muller & Kamins book ($n_i = 1.45\times10^{10}$ cm^-3), see [materials.md](documentation/materials.md). Full list: [physics-and-limits.md](documentation/physics-and-limits.md).

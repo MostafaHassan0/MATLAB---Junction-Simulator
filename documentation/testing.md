@@ -1,6 +1,6 @@
 # Tests and examples
 
-Both scripts live in `tests/` and work from any current folder: they find the project folder from their own location. They need no GUI. `run_tests.m` passes all 18 checks in GNU Octave 10.2.
+Both scripts live in `tests/` and work from any current folder: they find the project folder from their own location. They need no GUI. `run_tests.m` passes all 28 checks in GNU Octave 10.2.
 
 ```matlab
 run('tests/run_tests.m')
@@ -27,6 +27,9 @@ Compares the simulator with closed-form textbook results (Muller & Kamins Ch. 4)
 | 5 | its Poisson peak field against $qaW^2/8\varepsilon$ | 2 % |
 | 6 | a 1 nm grade reproduces the abrupt $W$ and Poisson peak field | 0.1 %, 0.5 % |
 | 7 | graded composition leaves no step in $E_c$; the abrupt junction has the full $\Delta E_c$ | 20 meV, 5 % |
+| 8 | breakdown: $BV$, critical field, $N^{-3/4}$ scaling and the graded ionisation integral against closed forms | 0.2 % to 0.5 % |
+| 8 | breakdown warning at 100 V reverse and none at 5 V | exact |
+| 9 | Si values of the book: $n_i$, the $\phi_i = 0.753$ V example (p. 187), $BV = 63$ V at $10^{16}$ and 350 V at $10^{15}$ (Table 4.1) | 0.1 % to 2 % |
 
 Together they test the numerical Poisson solver against the analytic depletion approximation, the bias bookkeeping (Fermi levels), the heterojunction offset rule, and the quasi-Fermi-level construction. A failing line usually means a material number or a sign convention was changed.
 
