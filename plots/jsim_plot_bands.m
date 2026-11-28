@@ -3,7 +3,7 @@ function jsim_plot_bands(ax, R)
 % Vacuum level E_0 = Ec + chi is about 4 eV above Ec, far outside the plot.  It is drawn
 % lowered (same shape, continuous across interfaces) so it stays above Ec everywhere:
 % E_0 - Ec = chi(x) - min(chi) + gap, gap = 12 % of the bands' energy range.
-chi = reshape([R.dev.L(R.lay).chi], [], 1);
+chi = R.chi;
 gap = 0.12*(max([R.Ec; R.EFn; R.EFp]) - min([R.Ev; R.EFn; R.EFp]));
 E0  = R.Ec + chi - (min(chi) - gap);
 yl = jsim_ylim(R.Ec, R.Ev, R.EFn, R.EFp, E0);

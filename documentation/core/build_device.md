@@ -72,8 +72,8 @@ For every junction two depletion-approximation results are stored (`jsim_junctio
 
 If a width is `NaN` (the *Automatic layer widths* box is ticked) it is chosen so the picture has room:
 
-- **end layers (emitter, collector, or either side of a diode):** $W = \max(0.3\ \mu m,\ 3\,(d_{left} + d_{right}))$ where $d$ are the depletion depths into that layer (the larger of the biased and equilibrium values).
-- **middle layer of a transistor (base):** equilibrium depletion into the base from both sides, plus 100 nm. That makes the neutral base thin, so reverse-biasing the collector visibly narrows it (the Early effect).
+- **end layers (emitter, collector, or either side of a diode):** $W = \max(0.3\ \mu m,\ 3\,(d_{left} + d_{right}))$, or twice the graded zone if that is larger, where $d$ are the depletion depths into that layer (the larger of the biased and equilibrium values).
+- **middle layer of a transistor (base):** equilibrium depletion (or the graded zone, if larger) into the base from both sides, plus 100 nm. That makes the neutral base thin, so reverse-biasing the collector visibly narrows it (the Early effect).
 
 Widths are rounded up to 0.01 um. If you untick the box, your typed widths are used as they are.
 

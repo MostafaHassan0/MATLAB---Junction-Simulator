@@ -28,5 +28,5 @@ The main plot: energy against position through the whole device.
 - **Equilibrium:** $E_{Fn} = E_{Fp}$ and flat across the whole device; the band bending equals $qV_{bi}$.
 - **Forward bias:** the two quasi-Fermi levels separate by $qV$ across the depletion region; the minority quasi-Fermi level slopes through the neutral region (the injected-carrier diffusion profile).
 - **Reverse bias:** the bands bend by $q(V_{bi} + |V|)$.
-- **Heterojunction:** $E_c$ and $E_v$ jump abruptly by $\Delta E_c$, $\Delta E_v$. A *spike* appears where the conduction band bends up past the interface and a *notch* where it dips.
+- **Heterojunction:** $E_c$ and $E_v$ jump abruptly by $\Delta E_c$, $\Delta E_v$ (smoothly over the graded zone if the composition is graded). A *spike* appears where the conduction band bends up past the interface and a *notch* where it dips.
 - **Where $E_{Fn}$ is above $E_i$** the material is n-type in that region and where $E_{Fp}$ is below $E_i$ it is p-type.

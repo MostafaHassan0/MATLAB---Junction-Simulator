@@ -44,6 +44,10 @@ charge neutrality ($N_1 x_1 = N_2 x_2$) fixes the second one. Then:
 
 For a homojunction ($\varepsilon_1 = \varepsilon_2$) these reduce to the familiar $W = \sqrt{2\varepsilon V_t (1/N_1 + 1/N_2)/q}$ and $C_j = \varepsilon/W$.
 
+### Graded doping
+
+If the junction has graded doping, `x1`, `x2`, `W`, `Emax`, `Cj`, `V1` and `V2` are replaced by the solution for the doping ramp: see [grading.md](grading.md). `ok` is false when there is no valid depletion solution (forward bias too high).
+
 ## Case 2: isotype junction (n-N or p-P)
 
 There is no depletion on both sides. The side that loses carriers is the one whose majority band edge bends away from the Fermi level; the sign of $\psi_L - \psi_R$ decides which. On that side only:
@@ -54,4 +58,4 @@ The other side forms an accumulation layer, which the depletion approximation ca
 
 ## Output struct `J`
 
-`dEc`, `dEv`, `kind` (two letters such as `'np'`), `isPN`, `Va`, `Vbi`, `Vt`, `x1`, `x2`, `W`, `Emax`, `Cj`, `sgn`, `V1`, `V2`, `warn`. Lengths are in cm and fields in V/cm.
+`dEc`, `dEv`, `kind` (two letters such as `'np'`), `isPN`, `Va`, `Vbi`, `Vt`, `x1`, `x2`, `W`, `Emax`, `Cj`, `sgn`, `V1`, `V2`, `ok`, `warn`. Lengths are in cm and fields in V/cm.

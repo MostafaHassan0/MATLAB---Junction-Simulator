@@ -14,6 +14,12 @@ for j = 1:dev.nL-1
     J = dev.J(j); J0 = dev.J0(j);
     txt{end+1} = sprintf('Junction %d (%s/%s, %s):', j, L(j).name, L(j+1).name, J.kind);
     txt{end+1} = sprintf('   dEc = %+.3f eV, dEv = %+.3f eV  (%s)', J.dEc, J.dEv, L(j+1).offsetRule);
+    G = dev.G(j);
+    if strcmp(G.kind, 'abrupt')
+        txt{end+1} = '   profile: abrupt';
+    else
+        txt{end+1} = sprintf('   profile: graded %s, width %.4g nm', strrep(G.kind, 'both', 'doping and composition'), G.w*1e7);
+    end
     txt{end+1} = sprintf('   Vbi = %.3f V, applied (forward +) = %+.3f V, total drop = %.3f V', J0.Vbi, dev.V(j), J.Vt);
     txt{end+1} = sprintf('   depletion approx: x_left = %.4g um, x_right = %.4g um, W = %.4g um', J.x1*1e4, J.x2*1e4, J.W*1e4);
     txt{end+1} = sprintf('   peak field (approx) = %.3g kV/cm, Cj = %.3g nF/cm^2', J.Emax/1e3, J.Cj*1e9);

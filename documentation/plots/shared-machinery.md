@@ -18,8 +18,9 @@ All position plots (everything except the band line-up, I-V and C-V) start with 
 
 4. **Interface lines.** A solid dark line at each metallurgical interface (`R.xi`).
 5. **Depletion-approximation edges.** A dashed brown line at each edge in `R.depEdges` ($-x_p$, $x_n$).
-6. **Region names.** `QNR`, `SCR` or `acc.` is written near the top of each region that is wider than 4.5 % of the device length (smaller ones would not fit).
-7. Axis limits: x from 0 to the end of the device, y = `yl`; label `x (um)`; grid on.
+6. **Graded zones.** A dotted grey line at each end of a graded zone (`R.gradeEdges`).
+7. **Region names.** `QNR`, `SCR` or `acc.` is written near the top of each region that is wider than 4.5 % of the device length (smaller ones would not fit).
+8. Axis limits: x from 0 to the end of the device, y = `yl`; label `x (um)`; grid on.
 
 The data lines are then plotted on top by the specific plot function. Patches and helper lines use `HandleVisibility = 'off'`, so they never appear in a legend by accident.
 

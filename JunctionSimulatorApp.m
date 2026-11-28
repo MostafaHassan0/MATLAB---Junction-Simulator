@@ -5,12 +5,13 @@ function JunctionSimulatorApp()
 %
 % Pick 2 materials (pn homo/heterojunction or isotype n-N / p-P junction) or
 % 3 materials (npn / pnp BJT or HBT), set each layer's doping (donors or
-% acceptors) and the bias of each junction (forward or reverse).  The app
-% solves Poisson's equation numerically (Fermi-Dirac statistics, abrupt band
-% offsets) and overlays the depletion approximation.  Every position plot is
-% shaded:  green = quasi-neutral region (QNR), orange = depleted space-charge
+% acceptors) and the bias of each junction (forward or reverse).  Each junction
+% is abrupt or graded (doping, composition or both, over a chosen width).  The app
+% solves Poisson's equation numerically (Fermi-Dirac statistics) and overlays
+% the depletion approximation.  Every position plot is shaded:  green = quasi-neutral region (QNR), orange = depleted space-charge
 % region, purple = space charge from mobile carriers (accumulation/inversion);
-% dashed brown lines = depletion-approximation edges, black lines = interfaces.
+% dashed brown lines = depletion-approximation edges, black lines = interfaces,
+% dotted grey lines = ends of a graded zone.
 %
 % Materials live in ./materials (one file per material, 300 K).  Band offsets
 % for measured pairs are in ./materials/pairs/band_offsets.m.
@@ -21,6 +22,8 @@ addpath(fullfile(root, 'core'), fullfile(root, 'plots'));
 M     = jsim_load_materials(root);
 names = {M.name};
 typeItems = {'Donors (n-type)', 'Acceptors (p-type)'};
+gradeItems = {'Abrupt', 'Graded doping', 'Graded composition', 'Graded doping + comp.'};
+gradeKinds = {'abrupt', 'doping', 'composition', 'both'};
 R = [];                                   % last simulation result
 
 % ---------------------------------------------------------------- presets
@@ -36,8 +39,8 @@ gl.ColumnWidth = {350, '1x'}; gl.Padding = [6 6 6 6];
 
 % ---------------------------------------------------------------- controls
 cp = uipanel(gl, 'Title', 'Device'); cp.Layout.Row = 1; cp.Layout.Column = 1;
-g  = uigridlayout(cp, [29 4]);
-g.RowHeight = [repmat({24}, 1, 22), {'1x'}, repmat({24}, 1, 6)];
+g  = uigridlayout(cp, [27 4], 'Scrollable', 'on');
+g.RowHeight = [repmat({24}, 1, 25), {70}, {'1x'}];
 g.ColumnWidth = {'1.25x', '1x', '1x', '0.85x'}; g.RowSpacing = 5; g.Padding = [8 8 8 8];
 
 lbl(1, 1, 'Preset');
@@ -83,25 +86,39 @@ for j = 1:2
 end
 lbl(14, [1 4], 'Forward = p side positive (isotype: right side positive).');
 
-cbLive = uicheckbox(g, 'Text', 'Live update', 'Value', true); put(cbLive, 15, [1 2]);
-b = uibutton(g, 'Text', 'Update', 'ButtonPushedFcn', @(~,~) runSim()); put(b, 15, [3 4]);
-lbl(16, 1, 'Plot');
+h = lbl(15, [1 3], 'Junction profile'); h.FontWeight = 'bold';
+lbl(15, 4, 'width (nm)');
+ddGrade = cell(1,2); efG = cell(1,2);
+for j = 1:2
+    lbl(15 + j, 1, jt{j});
+    ddGrade{j} = uidropdown(g, 'Items', gradeItems, 'ItemsData', gradeKinds, 'Value', 'abrupt', ...
+        'ValueChangedFcn', @(~,~) changed());
+    put(ddGrade{j}, 15 + j, [2 3]);
+    efG{j} = uieditfield(g, 'numeric', 'Value', 50, 'Limits', [0.1 5000], 'ValueDisplayFormat', '%.4g', ...
+        'ValueChangedFcn', @(~,~) changed());
+    put(efG{j}, 15 + j, 4);
+end
+
+cbLive = uicheckbox(g, 'Text', 'Live update', 'Value', true); put(cbLive, 18, [1 2]);
+b = uibutton(g, 'Text', 'Update', 'ButtonPushedFcn', @(~,~) runSim()); put(b, 18, [3 4]);
+
+b = uibutton(g, 'Text', 'Save preset...', 'ButtonPushedFcn', @(~,~) savePreset()); put(b, 19, [1 2]);
+b = uibutton(g, 'Text', 'Delete preset', 'ButtonPushedFcn', @(~,~) deletePreset()); put(b, 19, [3 4]);
+
+lbl(20, 1, 'Plot');
 plotNames = {'Band diagram', 'Electric field', 'Electrostatic potential', 'Charge density', ...
     'Carrier densities', 'Band line-up before contact', 'I-V 1 (diode log / Gummel)', ...
     'I-V 2 (diode linear / output curves)', 'C-V 1 (Cj vs V)', 'C-V 2 (1/Cj^2 vs V)'};
 ddOpen = uidropdown(g, 'Items', plotNames, 'ItemsData', 1:numel(plotNames), 'Value', 1);
-put(ddOpen, 16, [2 4]);
-b = uibutton(g, 'Text', 'Open in window', 'ButtonPushedFcn', @(~,~) openPlot(ddOpen.Value, false)); put(b, 17, [1 2]);
-b = uibutton(g, 'Text', 'Open maximized', 'ButtonPushedFcn', @(~,~) openPlot(ddOpen.Value, true)); put(b, 17, [3 4]);
-b = uibutton(g, 'Text', 'Save PNGs... (desktop MATLAB)', 'ButtonPushedFcn', @(~,~) savePNG()); put(b, 18, [1 4]);
-b = uibutton(g, 'Text', 'Save preset...', 'ButtonPushedFcn', @(~,~) savePreset()); put(b, 19, [1 2]);
-b = uibutton(g, 'Text', 'Delete preset', 'ButtonPushedFcn', @(~,~) deletePreset()); put(b, 19, [3 4]);
+put(ddOpen, 20, [2 4]);
+b = uibutton(g, 'Text', 'Open in window', 'ButtonPushedFcn', @(~,~) openPlot(ddOpen.Value)); put(b, 21, [1 4]);
+b = uibutton(g, 'Text', 'Save PNGs... (desktop MATLAB)', 'ButtonPushedFcn', @(~,~) savePNG()); put(b, 22, [1 4]);
 
 lblKind = uilabel(g, 'Text', '', 'FontWeight', 'bold', 'WordWrap', 'on');
-put(lblKind, [20 21], [1 4]);
-h = lbl(22, [1 4], 'Notes'); h.FontWeight = 'bold';
+put(lblKind, [23 24], [1 4]);
+h = lbl(25, [1 4], 'Notes'); h.FontWeight = 'bold';
 taNotes = uitextarea(g, 'Editable', 'off', 'FontSize', 11);
-put(taNotes, [23 29], [1 4]);
+put(taNotes, [26 27], [1 4]);
 
 % ---------------------------------------------------------------- plots
 tg = uitabgroup(gl); tg.Layout.Row = 1; tg.Layout.Column = 2;
@@ -121,8 +138,7 @@ taSum = uitextarea(g4, 'Editable', 'off', 'FontName', 'Consolas', 'FontSize', 12
 plotAxes = [ax, {axI1, axI2, axC1, axC2}];
 for k = 1:numel(plotAxes)
     cm = uicontextmenu(fig);
-    uimenu(cm, 'Text', 'Open in new window', 'MenuSelectedFcn', @(~,~) openPlot(k, false));
-    uimenu(cm, 'Text', 'Open maximized', 'MenuSelectedFcn', @(~,~) openPlot(k, true));
+    uimenu(cm, 'Text', 'Open in new window', 'MenuSelectedFcn', @(~,~) openPlot(k));
     plotAxes{k}.ContextMenu = cm;
 end
 
@@ -160,6 +176,8 @@ applyPreset();
         for jj = 1:2
             efV{jj}.Value = abs(p.V(jj));
             if p.V(jj) < 0, ddDir{jj}.Value = 'Reverse'; else, ddDir{jj}.Value = 'Forward'; end
+            ddGrade{jj}.Value = p.grade{jj};
+            efG{jj}.Value = p.gradeW(jj);
         end
         cbAuto.Value = p.auto;
         enableControls();
@@ -171,7 +189,8 @@ applyPreset();
         try
             nL = 2 + ~strcmp(ddMat{3}.Value, 'none');
             q = struct('name', '', 'mat', {cell(1, nL)}, 'type', repmat('n', 1, nL), ...
-                'N', zeros(1, nL), 'W', zeros(1, nL), 'V', zeros(1, 2), 'auto', logical(cbAuto.Value));
+                'N', zeros(1, nL), 'W', zeros(1, nL), 'V', zeros(1, 2), 'auto', logical(cbAuto.Value), ...
+                'grade', {{'abrupt', 'abrupt'}}, 'gradeW', [efG{1}.Value, efG{2}.Value]);
             for kk = 1:nL
                 q.mat{kk} = ddMat{kk}.Value;
                 if strcmp(ddType{kk}.Value, typeItems{2}), q.type(kk) = 'p'; end
@@ -184,6 +203,7 @@ applyPreset();
             for jj = 1:(nL - 1)
                 q.V(jj) = efV{jj}.Value;
                 if strcmp(ddDir{jj}.Value, 'Reverse'), q.V(jj) = -q.V(jj); end
+                q.grade{jj} = ddGrade{jj}.Value;
             end
         catch err
             uialert(fig, err.message, 'Cannot save preset'); return
@@ -226,7 +246,7 @@ applyPreset();
         if isempty(i), ddPreset.Value = '(custom)'; else, ddPreset.Value = P(i).label; end
     end
 
-    function openPlot(idx, maximize)
+    function openPlot(idx)
         % Open plot number idx (see plotNames) alone in its own window.  The window
         % is a uifigure, the same kind of window as the app itself.
         % It is a snapshot of the current result; use it again after changing inputs.
@@ -246,11 +266,6 @@ applyPreset();
             delete(drop);
             keep.Layout.Column = 1; wg.ColumnWidth = {'1x'};
         end
-        if maximize
-            % WindowState is not supported in MATLAB Online, so size the window first
-            sz = get(groot, 'ScreenSize'); w.Position = [1 1 sz(3) max(sz(4) - 80, 300)];
-            try, w.WindowState = 'maximized'; catch, end
-        end
     end
 
     function changed()
@@ -263,7 +278,9 @@ applyPreset();
         on3 = ~strcmp(ddMat{3}.Value, 'none');
         st = {'off', 'on'};
         ddType{3}.Enable = st{1 + on3}; efN{3}.Enable = st{1 + on3}; efW{3}.Enable = st{1 + (on3 && ~cbAuto.Value)};
-        efV{2}.Enable = st{1 + on3}; ddDir{2}.Enable = st{1 + on3};
+        efV{2}.Enable = st{1 + on3}; ddDir{2}.Enable = st{1 + on3}; ddGrade{2}.Enable = st{1 + on3};
+        efG{1}.Enable = st{1 + ~strcmp(ddGrade{1}.Value, 'abrupt')};
+        efG{2}.Enable = st{1 + (on3 && ~strcmp(ddGrade{2}.Value, 'abrupt'))};
         for kk = 1:2, efW{kk}.Enable = st{1 + ~cbAuto.Value}; end
     end
 
@@ -288,6 +305,10 @@ applyPreset();
         for jj = 1:2
             cfg.V(jj) = efV{jj}.Value;
             if strcmp(ddDir{jj}.Value, 'Reverse'), cfg.V(jj) = -cfg.V(jj); end
+        end
+        for jj = 1:nL-1
+            cfg.grade(jj).kind = ddGrade{jj}.Value;
+            cfg.grade(jj).w = efG{jj}.Value;
         end
     end
 
@@ -363,12 +384,14 @@ P = struct('name', S(:,1), 'mat', S(:,2), 'type', S(:,3), 'N', S(:,4), 'V', S(:,
 P = P(:)';
 for k = 1:numel(P)
     P(k).label = P(k).name; P(k).W = []; P(k).auto = true; P(k).custom = false; P(k).file = '';
+    P(k).grade = {'abrupt', 'abrupt'}; P(k).gradeW = [50 50];
 end
 end
 
 function C = loadCustomPresets(dirName)
 % Read every *.json preset in dirName (written by "Save preset...").
-C = struct('name', {}, 'mat', {}, 'type', {}, 'N', {}, 'V', {}, 'label', {}, 'W', {}, 'auto', {}, 'custom', {}, 'file', {});
+C = struct('name', {}, 'mat', {}, 'type', {}, 'N', {}, 'V', {}, 'label', {}, 'W', {}, 'auto', {}, 'custom', {}, 'file', {}, ...
+    'grade', {}, 'gradeW', {});
 f = dir(fullfile(dirName, '*.json'));
 for k = 1:numel(f)
     file = fullfile(f(k).folder, f(k).name);
@@ -378,6 +401,14 @@ for k = 1:numel(f)
         c.N = double(q.N(:))'; c.V = double(q.V(:))'; c.V(end+1:2) = 0;
         c.label = ['* ' c.name]; c.W = double(q.W(:))'; c.auto = logical(q.auto);
         c.custom = true; c.file = file;
+        c.grade = {'abrupt', 'abrupt'}; c.gradeW = [50 50];      % presets saved before grading existed
+        if isfield(q, 'grade') && isfield(q, 'gradeW')
+            c.grade = cellstr(q.grade)'; c.gradeW = double(q.gradeW(:))';
+            if numel(c.grade) ~= 2 || numel(c.gradeW) ~= 2 || any(c.gradeW < 0.1 | c.gradeW > 5000) || ...
+                    ~all(ismember(c.grade, {'abrupt', 'doping', 'composition', 'both'}))
+                error('bad junction profile');
+            end
+        end
         C(end+1) = c; %#ok<AGROW>
     catch err
         warning('Skipping preset %s: %s', f(k).name, err.message);

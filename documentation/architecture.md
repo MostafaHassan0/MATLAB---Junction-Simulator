@@ -43,11 +43,13 @@ cfg.layers(k).type   % 'n' or 'p'
 cfg.layers(k).N      % cm^-3
 cfg.layers(k).W      % um, NaN = automatic
 cfg.V                % [V1 V2], forward positive
+cfg.grade(j).kind    % optional: 'abrupt', 'doping', 'composition', 'both'
+cfg.grade(j).w       % grading width, nm
 ```
 
 ### `dev` - the device (from `jsim_build_device`)
 
-`dev.nL`, `dev.L(k)` (material constants and derived per-layer values), `dev.J(j)` (junction at the applied bias), `dev.J0(j)` (at equilibrium), `dev.V`, `dev.xi` (interfaces), `dev.Ltot`, `dev.kind`, `dev.isBJT`, `dev.warn`, and later `dev.punch`. Field-by-field description: [core/build_device.md](core/build_device.md) and [core/junction.md](core/junction.md).
+`dev.nL`, `dev.L(k)` (material constants and derived per-layer values), `dev.J(j)` (junction at the applied bias), `dev.J0(j)` (at equilibrium), `dev.G(j)` (junction profile, see [core/grading.md](core/grading.md)), `dev.V`, `dev.xi` (interfaces), `dev.Ltot`, `dev.kind`, `dev.isBJT`, `dev.warn`, and later `dev.punch`. Field-by-field description: [core/build_device.md](core/build_device.md) and [core/junction.md](core/junction.md).
 
 ### `R` - the answer (from `jsim_simulate`)
 
@@ -63,6 +65,8 @@ cfg.V                % [V1 V2], forward positive
 | `R.rho` | $\rho/q$ | cm^-3 |
 | `R.n`, `R.p`, `R.Nnet`, `R.ni` | carrier densities, net doping, intrinsic density | cm^-3 |
 | `R.Edep`, `R.rhodep`, `R.psidep` | depletion-approximation overlays | V/cm, cm^-3, V |
+| `R.chi` | electron affinity at each node | eV |
+| `R.gradeEdges` | ends of the graded zones | um |
 | `R.depEdges` | edges of the depletion approximation | um |
 | `R.cls`, `R.seg` | region class per node; `[x0 x1 class]` shading segments | |
 | `R.iv` | current-voltage results | A/cm^2 |
@@ -99,4 +103,4 @@ figure; jsim_plot_bands(gca, R);                      % any plot in any axes
 - **Forward bias** means the p side is positive. For an isotype junction it means the right-hand layer is positive. In a transistor J1 is base-emitter and J2 is base-collector, so normal operation is J1 forward and J2 reverse for both npn and pnp.
 - **Vacuum level** is $-q\psi$, so $E_c = -\psi - \chi$ and a higher potential means *lower* bands.
 - **Layer 1** sets the Fermi-level zero; every other layer is referenced to it through the biases.
-- **Abrupt junctions** at the interfaces and **uniform doping** inside each layer. Everything is at 300 K.
+- **Uniform layers**, joined by abrupt or graded junctions (set per junction; abrupt is the default). Everything is at 300 K.

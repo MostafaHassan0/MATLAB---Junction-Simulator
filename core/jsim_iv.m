@@ -49,7 +49,7 @@ kT = C.kT; q = C.q; A = dev.L(1); B = dev.L(2);
 Jd = zeros(size(V)); Jg = Jd;
 for i = 1:numel(V)
     EFr = A.EF - V(i); if A.type == 'p', EFr = A.EF + V(i); end
-    J = jsim_junction(A, B, A.EF, EFr, C);
+    J = jsim_junction(A, B, A.EF, EFr, C, dev.G(1));
     W1 = max(A.width - J.x1, 1e-7); W2 = max(B.width - J.x2, 1e-7);
     J0 = q*(A.Dm*A.m0/A.Lm*coth(W1/A.Lm) + B.Dm*B.m0/B.Lm*coth(W2/B.Lm));
     Jr = q*(A.ni*J.x1/(2*A.tau_gr) + B.ni*J.x2/(2*B.tau_gr));
@@ -65,8 +65,8 @@ IE = zeros(size(VBE)); IC = IE; IB = IE;
 sE = 1; if E.type == 'p', sE = -1; end         % npn: EF_base = EF_E - VBE
 for i = 1:numel(VBE)
     EFb = E.EF - sE*VBE(i); EFc = EFb + sE*VBC(i);
-    J1 = jsim_junction(E, Bs, E.EF, EFb, C);
-    J2 = jsim_junction(Bs, Cl, EFb, EFc, C);
+    J1 = jsim_junction(E, Bs, E.EF, EFb, C, dev.G(1));
+    J2 = jsim_junction(Bs, Cl, EFb, EFc, C, dev.G(2));
     WB = max(Bs.width - J1.x2 - J2.x1, 1e-8);
     WE = max(E.width - J1.x1, 1e-7); WC = max(Cl.width - J2.x2, 1e-7);
     u = WB/Bs.Lm; ea = exp(VBE(i)/kT) - 1; eb = exp(VBC(i)/kT) - 1;

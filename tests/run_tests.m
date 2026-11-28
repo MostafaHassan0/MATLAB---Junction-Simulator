@@ -29,3 +29,20 @@ check('InP/InGaAs dEc = 0.39 dEg (eV)', abs(R3.dev.J(1).dEc), 0.39*(1.344 - 0.75
 R4 = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e17 1e16], 0.5));
 i = find(R4.x > R4.xi(1), 1);
 check('EFn - EFp at junction = qV (eV)', R4.EFn(i) - R4.EFp(i), 0.5, 0.001);
+% 5) linearly graded Si junction, N = a x (both depletion edges inside the ramp), -5 V:
+%    W = (12 eps Vj/(q a))^(1/3), Vj = (2kT/q) ln(a W/(2 ni)) - V  (M&K Ch. 4)
+R5 = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e18 1e18], -5, [], {'doping'}, 2000));
+a = 2e18/2e-4; Wg = 1e-5;
+for k = 1:100, Wg = (12*es*(2*kT*log(a*Wg/(2*ni)) + 5)/(q*a))^(1/3); end
+check('graded: W = (12 eps Vj/(q a))^(1/3) (um)', R5.dev.J(1).W*1e4, Wg*1e4, 0.005);
+check('graded: peak field q a W^2/(8 eps) (V/cm)', R5.dev.J(1).Emax, q*a*Wg^2/(8*es), 0.005);
+check('graded: peak field, Poisson vs approx', max(abs(R5.E)), q*a*Wg^2/(8*es), 0.02);
+check('graded: Cj = eps/W (F/cm^2)', R5.dev.J(1).Cj, es/Wg, 0.005);
+% 6) a very narrow grade must reproduce the abrupt junction
+R6 = jsim_simulate(jsim_config(M, {'Si','Si'}, 'pn', [1e17 1e16], -5, [], {'doping'}, 1));
+check('1 nm grade: same W as abrupt (um)', R6.dev.J(1).W*1e4, R2.dev.J(1).W*1e4, 0.001);
+check('1 nm grade: same Poisson peak field', max(abs(R6.E)), max(abs(R2.E)), 0.005);
+% 7) composition grading removes the step in Ec at a heterojunction
+R7 = jsim_simulate(jsim_config(M, {'InP','In0.53Ga0.47As'}, 'np', [1e17 1e17], 0, [], {'composition'}, 30));
+check('graded composition: steps in Ec below 20 meV', double(max(abs(diff(R7.Ec))) < 0.02), 1, 0);
+check('abrupt heterojunction: step in Ec (eV)', max(abs(diff(R3.Ec))), abs(R3.dev.J(1).dEc), 0.05);

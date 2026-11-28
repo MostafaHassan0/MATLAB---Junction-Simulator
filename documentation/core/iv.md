@@ -75,6 +75,10 @@ In a heterojunction bipolar transistor the emitter has a wider gap, so the minor
 1. **Gummel data.** $V_{BE}$ from 0.1 V to $V_{bi,BE} - 0.02$ V at the applied $V_{BC}$ (300 points): $|J_C|$, $|J_B|$, $|J_E|$. The operating point is marked.
 2. **Output characteristics.** For up to four $V_{BE}$ values around the operating one ($V_{BE,op} + [-0.06, -0.03, 0, 0.03]$, the ones too close to $V_{bi}$ are dropped), $J_C$ versus $|V_{CE}|$ from 0 to $\max(3, 1.5\,V_{CE,op})$ V with $V_{BC} = V_{BE} - V_{CE}$. At small $V_{CE}$ both junctions are forward biased (saturation) and $J_C$ falls; at larger $V_{CE}$ the curve rises slightly with $V_{CE}$ because the base narrows (Early effect).
 
+## Graded junctions
+
+The depletion widths come from the graded profile; nothing else in the formulas changes ([grading.md](grading.md)).
+
 ## Limits
 
 The ideal-diffusion formulas assume low injection and uniform doping inside each layer. There is no Kirk effect, no emitter series resistance, no thermionic limit at a spike (so the DHBT spike does not reduce the current), no bandgap narrowing and no breakdown.

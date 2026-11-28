@@ -4,7 +4,7 @@ function jsim_prep_axes(ax, R, yl, logy)
 %   orange = space-charge region, depleted (ionised dopants)
 %   purple = space-charge region, mobile charge (accumulation/inversion)
 % plus black lines at the metallurgical interfaces and dashed brown lines at
-% the depletion-approximation edges.
+% the depletion-approximation edges, and dotted grey lines at the ends of graded zones.
 if nargin < 4, logy = false; end
 jsim_legend_off(ax); cla(ax); hold(ax, 'on'); box(ax, 'on');
 if logy, set(ax, 'YScale', 'log'); else, set(ax, 'YScale', 'linear'); end
@@ -19,6 +19,9 @@ for k = 1:numel(R.xi)
 end
 for e = R.depEdges
     plot(ax, [e e], yl, '--', 'Color', [0.65 0.33 0.05], 'LineWidth', 0.9, 'HandleVisibility', 'off');
+end
+for e = R.gradeEdges
+    plot(ax, [e e], yl, ':', 'Color', [0.45 0.45 0.45], 'LineWidth', 1.2, 'HandleVisibility', 'off');
 end
 % region names along the top edge
 names = {'QNR', 'SCR', 'acc.'};

@@ -16,6 +16,9 @@ for j = 1:numel(cv)
     plot(ax2, s.Vop, 1/(s.Cop*1e9)^2, 'o', 'Color', c, 'MarkerFaceColor', c, 'HandleVisibility', 'off');
 end
 xlabel(ax1, 'V (V, forward +)'); ylabel(ax1, 'C_j (nF/cm^2)'); title(ax1, 'Depletion capacitance');
-xlabel(ax2, 'V (V, forward +)'); ylabel(ax2, '1/C_j^2 (cm^4/nF^2)'); title(ax2, '1/C_j^2: slope gives N, intercept gives V_{bi}');
+xlabel(ax2, 'V (V, forward +)'); ylabel(ax2, '1/C_j^2 (cm^4/nF^2)'); 
+if any(cellfun(@(s) s.graded, cv)), t2 = '1/C_j^2 (straight line only for an abrupt junction)';
+else, t2 = '1/C_j^2: slope gives N, intercept gives V_{bi}'; end
+title(ax2, t2);
 legend(ax1, 'Location', 'northwest', 'FontSize', 7); legend(ax2, 'Location', 'northeast', 'FontSize', 7);
 end

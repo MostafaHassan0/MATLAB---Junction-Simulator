@@ -2,7 +2,7 @@
 
 An interactive MATLAB app for exploring semiconductor junctions and bipolar transistors. Pick two or three materials, set the doping of each layer and the bias on each junction, and the app solves Poisson's equation numerically and draws the band diagram, field, charge, carrier densities, I-V and C-V, next to the textbook depletion approximation.
 
-Made for ELEC 6221. No toolboxes needed.
+Made for ELEC 6221.
 
 [![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=MostafaHassan0/MATLAB---Junction-Simulator)
 
@@ -29,6 +29,7 @@ Every plot against position is shaded the same way:
 | purple | space charge from mobile carriers (accumulation or inversion, for example at an n-N heterojunction) |
 | dashed brown lines | edges of the depletion approximation, $-x_p$ and $x_n$ |
 | solid black lines | interfaces between layers |
+| dotted grey lines | ends of a graded zone |
 
 The shading comes from the numerical solution (a point is space charge when $|\rho/q|$ exceeds 10 % of the local doping); the dashed lines are the textbook depletion approximation. Comparing the two is the point of the app.
 
@@ -43,6 +44,8 @@ Click **Open in MATLAB Online** above and sign in with your MathWorks account. O
 ```matlab
 gitclone https://github.com/MostafaHassan0/MATLAB---Junction-Simulator
 ```
+
+[MATLAB Github integration Documentation](https://www.mathworks.com/help/matlab/matlab_env/open-github-repositories-in-matlab-online.html)
 
 Then run:
 
@@ -80,8 +83,9 @@ Then pick a preset or set your own layers. With **Live update** on, every change
 | N (cm^-3) | Doping, typed like `1e17` |
 | W (um) | Layer width. **Automatic layer widths** picks room for the depletion regions; for a transistor the base is thin, so reverse bias on the collector visibly shrinks it (Early effect) |
 | J1, J2 bias | Magnitude plus *Forward* or *Reverse*. Forward = p side positive (isotype: right layer positive). In a transistor J1 is base-emitter and J2 is base-collector, so normal operation is J1 *Forward*, J2 *Reverse* |
-| Plot, **Open in window**, **Open maximized** | Open one plot alone in its own window. You can also right-click any plot |
+| Junction profile | For each junction: *Abrupt*, *Graded doping*, *Graded composition* or both, with a grading width in nm ([details](documentation/core/grading.md)) |
 | **Save preset...**, **Delete preset** | Store the current setup as a file in `presets/`, or remove a saved one |
+| Plot, **Open in window** | Open one plot alone in its own window. You can also right-click any plot |
 | **Save PNGs...** | Three PNG files of all plots (desktop MATLAB only) |
 
 Plot windows are snapshots: change the inputs and open the plot again to compare two cases side by side. Saved presets are plain `.json` files in `presets/`; send one to a classmate and they drop it into their own `presets/` folder.
@@ -129,4 +133,4 @@ run('tests/run_examples.m')   % simulates four devices and saves PNGs to figs/
 
 ## Limits
 
-The model is 1-D, abrupt, uniformly doped, at 300 K. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown, Kirk effect or series resistance. Si uses $n_i \approx 1.1\times10^{10}$ cm^-3 (Sze) while the Muller & Kamins book uses $1.45\times10^{10}$; set `ni_override` in `materials/Si.m` to match the book. Full list: [physics-and-limits.md](documentation/physics-and-limits.md).
+The model is 1-D at 300 K, with uniform layers joined by abrupt or graded junctions. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown, Kirk effect or series resistance. Si uses $n_i \approx 1.1\times10^{10}$ cm^-3 (Sze) while the Muller & Kamins book uses $1.45\times10^{10}$; set `ni_override` in `materials/Si.m` to match the book. Full list: [physics-and-limits.md](documentation/physics-and-limits.md).

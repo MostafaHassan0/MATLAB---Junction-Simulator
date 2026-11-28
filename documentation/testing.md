@@ -1,6 +1,6 @@
 # Tests and examples
 
-Both scripts live in `tests/` and work from any current folder: they find the project folder from their own location. They need no GUI. `run_tests.m` passes all 10 checks in GNU Octave 10.2.
+Both scripts live in `tests/` and work from any current folder: they find the project folder from their own location. They need no GUI. `run_tests.m` passes all 18 checks in GNU Octave 10.2.
 
 ```matlab
 run('tests/run_tests.m')
@@ -23,6 +23,10 @@ Compares the simulator with closed-form textbook results (Muller & Kamins Ch. 4)
 | 2 | potential drop from Poisson at -5 V against $V_{bi} + 5$ | 1 % |
 | 3 | InP/InGaAs conduction-band offset against $0.39\,\Delta E_g$ | 0.1 % |
 | 4 | quasi-Fermi-level split at the junction at 0.5 V forward against $qV$ | 0.1 % |
+| 5 | linearly graded Si junction at -5 V: $W$, peak field and $C_j$ against the textbook formulas | 0.5 % |
+| 5 | its Poisson peak field against $qaW^2/8\varepsilon$ | 2 % |
+| 6 | a 1 nm grade reproduces the abrupt $W$ and Poisson peak field | 0.1 %, 0.5 % |
+| 7 | graded composition leaves no step in $E_c$; the abrupt junction has the full $\Delta E_c$ | 20 meV, 5 % |
 
 Together they test the numerical Poisson solver against the analytic depletion approximation, the bias bookkeeping (Fermi levels), the heterojunction offset rule, and the quasi-Fermi-level construction. A failing line usually means a material number or a sign convention was changed.
 

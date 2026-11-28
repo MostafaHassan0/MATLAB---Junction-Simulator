@@ -19,6 +19,9 @@ for k = 1:numel(xi)
     d = logspace(log10(1e-8), log10(min(3e-5, 0.45*wmin)), 90);
     x = [x, xi(k) - d, xi(k) + d]; %#ok<AGROW>
 end
+for k = 1:numel(xi)                            % resolve graded junctions
+    if dev.G(k).w > 0, x = [x, linspace(xi(k) - dev.G(k).e1, xi(k) + dev.G(k).e2, 300)]; end %#ok<AGROW>
+end
 x = unique(x); x = x(x >= 0 & x <= Lt);
 for k = 1:numel(xi), x(abs(x - xi(k)) < 0.4e-8) = []; end   % no node on an interface
 x = x([true, diff(x) > 2e-9]);  x(end) = Lt;
@@ -31,6 +34,31 @@ f = @(name) reshape([L(lay).(name)], [], 1);
 chi = f('chi'); Eg = f('Eg'); Nc = f('Nc'); Nv = f('Nv'); Nd = f('Nd'); Na = f('Na');
 epsI = reshape([L(laym).eps], [], 1);
 typ = [L(lay).type]'; isn = typ == 'n';
+
+% ---------------- graded junctions: material and doping become functions of x
+weak = false(N,1); gEdges = [];
+for j = 1:nL-1
+    G = dev.G(j); A = L(j); B = L(j+1);
+    if G.comp                                  % linear chi, Eg, eps; geometric Nc, Nv
+        in = x > xi(j) - G.c1 & x < xi(j) + G.c2;  t = (x(in) - xi(j) + G.c1)/G.w;
+        chi(in) = A.chi + (B.chi - A.chi)*t;  Eg(in) = A.Eg + (B.Eg - A.Eg)*t;
+        Nc(in) = A.Nc*(B.Nc/A.Nc).^t;         Nv(in) = A.Nv*(B.Nv/A.Nv).^t;
+        inm = xm > xi(j) - G.c1 & xm < xi(j) + G.c2;  tm = (xm(inm) - xi(j) + G.c1)/G.w;
+        epsI(inm) = A.eps + (B.eps - A.eps)*tm;
+    end
+    if G.dop
+        in = x > xi(j) - G.r1 & x < xi(j) + G.r2;  d = x(in) - xi(j);
+        s1 = A.Nd - A.Na;  s2 = B.Nd - B.Na;       % signed doping of the two layers
+        if A.type ~= B.type
+            Nx = s1*(-d/G.r1).*(d < 0) + s2*(d/G.r2).*(d >= 0);
+            weak(in) = abs(Nx) < 0.05*min(A.N, B.N);
+        else
+            Nx = s1 + (s2 - s1)*(d + G.r1)/(G.r1 + G.r2);
+        end
+        Nd(in) = max(Nx, 0);  Na(in) = max(-Nx, 0);
+    end
+    if G.w > 0, gEdges = [gEdges, xi(j) - G.e1, xi(j) + G.e2]; end %#ok<AGROW>
+end
 
 % ---------------- quasi-Fermi levels
 EFl = [L.EF];
@@ -108,17 +136,25 @@ R.EFn = EFn; R.EFp = EFp;
 R.E  = -diff(psi)./h;                         % field at mid-cells (V/cm)
 R.rho = rho;                                  % rho/q (cm^-3)
 R.n = n; R.p = p; R.Nnet = Nd - Na; R.iter = it;
-R.ni = reshape([L(lay).ni], [], 1);
+R.ni = sqrt(Nc.*Nv).*exp(-Eg/(2*kT));
+R.chi = chi;                                  % electron affinity at each node (eV)
+R.gradeEdges = gEdges*1e4;                    % ends of the graded zones (um)
 
 % ---------------- depletion-approximation overlays
 Edep = zeros(N-1,1); rdep = zeros(N,1); edges = [];
 for j = 1:nL-1
     J = dev.J(j); a = xi(j) - J.x1; b = xi(j) + J.x2;
     iL = xm >= a & xm < xi(j); iR = xm >= xi(j) & xm <= b;
-    Edep(iL) = Edep(iL) + J.sgn*q*L(j).N*(xm(iL) - a)/L(j).eps;
-    Edep(iR) = Edep(iR) + J.sgn*q*L(j+1).N*(b - xm(iR))/L(j+1).eps;
+    r1 = 0; r2 = 0;
+    if J.isPN, r1 = dev.G(j).r1; r2 = dev.G(j).r2; end
+    Edep(iL) = Edep(iL) + J.sgn*q*(jsim_ramp(J.x1, L(j).N, r1) - jsim_ramp(xi(j) - xm(iL), L(j).N, r1))/L(j).eps;
+    Edep(iR) = Edep(iR) + J.sgn*q*(jsim_ramp(J.x2, L(j+1).N, r2) - jsim_ramp(xm(iR) - xi(j), L(j+1).N, r2))/L(j+1).eps;
     nL_ = x >= a & x < xi(j); nR_ = x >= xi(j) & x <= b;
-    rdep(nL_) = rdep(nL_) + J.sgn*L(j).N;  rdep(nR_) = rdep(nR_) - J.sgn*L(j+1).N;
+    if J.isPN
+        in = nL_ | nR_;  rdep(in) = Nd(in) - Na(in);
+    else
+        rdep(nL_) = rdep(nL_) + J.sgn*L(j).N;  rdep(nR_) = rdep(nR_) - J.sgn*L(j+1).N;
+    end
     edges = [edges, [a b]*1e4]; %#ok<AGROW>
 end
 R.Edep = Edep; R.rhodep = rdep;
@@ -126,12 +162,16 @@ R.psidep = [0; -cumsum(Edep.*h)];
 R.depEdges = edges(edges > 0 & edges < Lt*1e4);
 
 % ---------------- region classification (QNR / depletion / accumulation)
-Nabs = abs(R.Nnet); rel = rho./Nabs;
+Nabs = abs(R.Nnet); rel = rho./max(Nabs, 1);
 maj = n.*isn + p.*(~isn);  mnr = p.*isn + n.*(~isn);
 cls = zeros(N,1);                              % 0 = quasi-neutral
 sc  = abs(rel) > 0.1;
 cls(sc) = 1;                                   % depleted space charge (ionised dopants)
 cls(sc & (maj > 1.1*Nabs | mnr > Nabs)) = 2;   % mobile charge: accumulation / inversion
+% next to a graded junction the doping passes through zero and the test above has
+% no meaning: take the class of the nearest node with real doping
+w = find(weak); g = find(~weak);
+for i = w', [~, m] = min(abs(x(g) - x(i))); cls(i) = cls(g(m)); end
 R.cls = cls;
 R.seg = segments(R.x, cls);
 R.dev = dev;

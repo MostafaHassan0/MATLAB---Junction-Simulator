@@ -5,6 +5,7 @@ function dev = jsim_build_device(cfg, C)
 %   cfg.layers(k).N    : doping (cm^-3)
 %   cfg.layers(k).W    : width (um), NaN = automatic
 %   cfg.V(j)           : bias on junction j, forward positive (V)
+%   cfg.grade(j)       : optional junction profile, see jsim_grading (default abrupt)
 kT = C.kT;
 nL = numel(cfg.layers);
 offs = band_offsets();
@@ -62,8 +63,11 @@ for j = 1:nL-1
 end
 % junctions at the actual bias and at equilibrium
 for j = 1:nL-1
-    Jb = jsim_junction(dev.L(j), dev.L(j+1), dev.L(j).EF, dev.L(j+1).EF, C);
-    J0 = jsim_junction(dev.L(j), dev.L(j+1), 0, 0, C);
+    G = jsim_grading(cfg, j);
+    if j == 1, dev.G = G; else, dev.G(j) = G; end
+    if ~isempty(G.warn), dev.warn{end+1} = sprintf('junction %d: %s', j, G.warn); end
+    Jb = jsim_junction(dev.L(j), dev.L(j+1), dev.L(j).EF, dev.L(j+1).EF, C, G);
+    J0 = jsim_junction(dev.L(j), dev.L(j+1), 0, 0, C, G);
     if j == 1, dev.J = Jb; dev.J0 = J0; else, dev.J(j) = Jb; dev.J0(j) = J0; end
     if ~isempty(Jb.warn), dev.warn{end+1} = sprintf('junction %d: %s', j, Jb.warn); end
 end
@@ -71,13 +75,13 @@ end
 for k = 1:nL
     W = dev.L(k).Wum;
     if isnan(W) || W <= 0
-        dl = 0; dr = 0; dl0 = 0; dr0 = 0;
-        if k > 1,  dl = max(dev.J(k-1).x2, dev.J0(k-1).x2); dl0 = dev.J0(k-1).x2; end
-        if k < nL, dr = max(dev.J(k).x1, dev.J0(k).x1);     dr0 = dev.J0(k).x1;   end
-        if k > 1 && k < nL            % transistor base: equilibrium depletion + 100 nm
-            W = (dl0 + dr0)*1e4 + 0.1;
+        dl = 0; dr = 0; dl0 = 0; dr0 = 0; el = 0; er = 0;
+        if k > 1,  dl = max(dev.J(k-1).x2, dev.J0(k-1).x2); dl0 = dev.J0(k-1).x2; el = dev.G(k-1).e2; end
+        if k < nL, dr = max(dev.J(k).x1, dev.J0(k).x1);     dr0 = dev.J0(k).x1;   er = dev.G(k).e1;   end
+        if k > 1 && k < nL            % transistor base: equilibrium depletion (or grade) + 100 nm
+            W = (max(dl0, el) + max(dr0, er))*1e4 + 0.1;
         else
-            W = max(0.3, 3*(dl + dr)*1e4);
+            W = max([0.3, 3*(dl + dr)*1e4, 2*(el + er)*1e4]);
         end
         W = ceil(W*100)/100;
     end

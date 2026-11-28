@@ -22,6 +22,8 @@ Because $\chi$ and $E_g$ jump at a heterointerface, $E_c$ and $E_v$ jump with th
 
 A coarse grid of 1500 uniform points covers the whole device. Around each interface, 90 more points on each side are spaced logarithmically from 0.1 nm out to the smaller of 0.3 um and 45% of the thinner neighbouring layer. This resolves the sharp features at the junction without needing a huge uniform grid. Points are sorted, duplicates and points closer than 0.02 nm are removed, and no node is allowed to sit exactly on an interface (the interface falls inside a cell, and the permittivity of that cell is taken at its midpoint).
 
+A graded junction adds 300 uniform points across its graded zone, and there $\chi$, $E_g$, $N_c$, $N_v$, $\varepsilon$ and the doping become functions of $x$ ([grading.md](grading.md)).
+
 ## Step 2: the quasi-Fermi levels are *imposed* (Shockley picture)
 
 The solver does **not** solve the continuity equations. Instead the quasi-Fermi levels are set up front from the textbook low-injection assumptions, and then Poisson's equation is solved with them fixed:
@@ -72,8 +74,8 @@ All lengths in the result are **micrometres** (the grid is converted at the end)
 
 For each junction the depletion edges are $a = x_i - x_1$ and $b = x_i + x_2$ (from `jsim_junction`). The code builds
 
-- `Edep`: a triangular field, rising linearly from $a$ to the interface and falling to zero at $b$, with each slope set by the doping and permittivity on that side;
-- `rhodep`: a box of $\pm N$ over each depleted side;
+- `Edep`: a triangular field, rising linearly from $a$ to the interface and falling to zero at $b$, with each slope set by the doping and permittivity on that side (parabolic inside a doping ramp);
+- `rhodep`: the net doping between $a$ and $b$ (a box of $\pm N$ on each side if abrupt);
 - `psidep`: the integral of `Edep`, $\psi = -\int \mathcal{E}\,dx$;
 - `depEdges`: the edge positions $a$, $b$ that lie inside the device (the dashed brown lines).
 

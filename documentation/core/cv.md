@@ -26,10 +26,12 @@ This is $C_j = \varepsilon/W$ for a homojunction: a parallel-plate capacitor who
 | `Vop`, `Cop` | applied voltage and its capacitance (the dot on the plot) |
 | `name` | label such as `J1 (InP/In0.53Ga0.47As)` |
 
+With graded doping the capacitance comes from the ramp ([grading.md](grading.md)); it is `NaN` (not drawn) where the forward bias is too high for a solution.
+
 ## Why also plot $1/C_j^2$?
 
 $$\frac{1}{C_j^2} = \frac{2\,(\varepsilon_1 N_1 + \varepsilon_2 N_2)}{q\,\varepsilon_1\varepsilon_2 N_1 N_2}\,(V_{bi} - V)$$
 
-is a **straight line** in $V$. Its slope gives the doping (for a one-sided junction, $N = 2/(q\varepsilon\,|d(1/C^2)/dV|)$) and the intercept with the voltage axis is $V_{bi}$. That is how $N$ and $V_{bi}$ are extracted from a C-V measurement.
+is a **straight line** in $V$ for an abrupt junction. (For a linearly graded one it is $1/C_j^3$ that is nearly straight.) Its slope gives the doping (for a one-sided junction, $N = 2/(q\varepsilon\,|d(1/C^2)/dV|)$) and the intercept with the voltage axis is $V_{bi}$. That is how $N$ and $V_{bi}$ are extracted from a C-V measurement.
 
 The capacitance grows without bound as $V \to V_{bi}$ in this model; the sweep stops at $V_{bi} - 0.05$ V to keep the plot readable. Real forward-bias capacitance is dominated by diffusion capacitance, which is not modelled.
