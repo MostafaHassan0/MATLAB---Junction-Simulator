@@ -1,16 +1,24 @@
 # Junction Simulator (MATLAB)
 
-An interactive MATLAB app that recreates the project's interactive band and junction figures. You pick 2 or 3 materials, set each layer's doping (donors or acceptors) and the bias on each junction, and it draws:
+An interactive MATLAB app for exploring semiconductor junctions and bipolar transistors. Pick two or three materials, set the doping of each layer and the bias on each junction, and the app solves Poisson's equation numerically and draws the band diagram, field, charge, carrier densities, I-V and C-V, next to the textbook depletion approximation.
 
-- the energy-band diagram ($E_c$, $E_v$, $E_i$, and the quasi-Fermi levels $E_{Fn}$, $E_{Fp}$)
-- the electric field $\mathcal{E}(x)$
-- the electrostatic potential $\psi(x)$
-- the charge density $\rho(x)/q$
-- the carrier densities $n(x)$ and $p(x)$ on a log scale, with $|N_d - N_a|$ and $n_i$
-- the band line-up before contact ($\chi$, $E_g$, $\Delta E_c$, $\Delta E_v$)
-- I-V: a diode curve (log and linear), or for a transistor the Gummel plot and output curves
-- C-V: $C_j$ and $1/C_j^2$ for each pn junction
-- a text summary with $V_{bi}$, depletion widths, peak field, $C_j$, current and $\beta$
+Made for ELEC 6221. No toolboxes needed.
+
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=MostafaHassan0/MATLAB---Junction-Simulator)
+
+## What it draws
+
+| Plot | Shows |
+| --- | --- |
+| Band diagram | $E_c$, $E_v$, $E_i$ and the quasi-Fermi levels $E_{Fn}$, $E_{Fp}$ |
+| Electric field | $\mathcal{E}(x)$, numerical and depletion approximation |
+| Potential | $\psi(x)$ |
+| Charge density | $\rho(x)/q$ |
+| Carrier densities | $n(x)$, $p(x)$ on a log scale, with the doping and $n_i$ |
+| Band line-up | $\chi$, $E_g$, $\Delta E_c$, $\Delta E_v$ before the layers touch |
+| I-V | diode (log and linear) or transistor (Gummel plot, output curves) |
+| C-V | $C_j$ and $1/C_j^2$ of each pn junction |
+| Summary | $V_{bi}$, depletion widths, peak field, $C_j$, current, $\beta$ |
 
 Every plot against position is shaded the same way:
 
@@ -18,115 +26,107 @@ Every plot against position is shaded the same way:
 | --- | --- |
 | green | quasi-neutral region (QNR) |
 | orange | space-charge region, depleted (ionised dopants) |
-| purple | space-charge region from mobile carriers (accumulation or inversion layer, e.g. at an n-N heterojunction) |
+| purple | space charge from mobile carriers (accumulation or inversion, for example at an n-N heterojunction) |
 | dashed brown lines | edges of the depletion approximation, $-x_p$ and $x_n$ |
-| solid black lines | metallurgical interfaces |
+| solid black lines | interfaces between layers |
 
-The QNR and SCR shading comes from the numerical solution: a point counts as space charge when $|\rho/q|$ is more than 10% of the local doping. The dashed lines come from the textbook depletion approximation. Comparing the two is the point: the real space-charge region has Debye tails beyond the depletion edges.
+The shading comes from the numerical solution (a point is space charge when $|\rho/q|$ exceeds 10 % of the local doping); the dashed lines are the textbook depletion approximation. Comparing the two is the point of the app.
 
-## Clone Repo
+You can build: pn homo- and heterojunctions, isotype junctions (n-N, p-P), and npn / pnp BJTs and HBTs (SHBT, DHBT).
 
-### For Online MATLAB
+## Quick start
 
-[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=MostafaHassan0/ELEC481) or
-```bash
-gitclone https://github.com/MostafaHassan0/MATLAB---Junction-Simulator.git
+### MATLAB Online
+
+Click **Open in MATLAB Online** above and sign in with your MathWorks account. Or clone it from the MATLAB Command Window (`gitclone` needs R2023b or newer) and make the new folder the current folder:
+
+```matlab
+gitclone https://github.com/MostafaHassan0/MATLAB---Junction-Simulator
 ```
 
-### For Desktop MATLAB
+Then run:
 
-[![Clone this repository](https://img.shields.io/badge/Clone-this%20repository-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MostafaHassan0/MATLAB---Junction-Simulator) or [![Download ZIP](https://img.shields.io/badge/Download-ZIP-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MostafaHassan0/MATLAB---Junction-Simulator/archive/refs/heads/main.zip)
-```bash
-git clone https://github.com/MostafaHassan0/MATLAB---Junction-Simulator.git
+```matlab
+JunctionSimulatorApp
 ```
 
+### Desktop MATLAB (R2020b or newer)
 
+[![Clone this repository](https://img.shields.io/badge/Clone-this%20repository-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MostafaHassan0/MATLAB---Junction-Simulator) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/MostafaHassan0/MATLAB---Junction-Simulator/archive/refs/heads/main.zip)
 
-## How to run
+**Get the project**, either way:
 
-1. Clone the repository (or download the ZIP and unpack it). Keep the subfolders together.
-2. In MATLAB, `cd` into the folder and type `JunctionSimulatorApp`.
-3. Pick a preset or set your own layers. With **Live update** on, every change re-solves (about 0.2 to 1 s).
+```bash
+git clone https://github.com/MostafaHassan0/MATLAB---Junction-Simulator
+```
 
-You need MATLAB R2020b or newer (it uses `uifigure` and `uigridlayout`). No toolboxes are needed.
+or [download the ZIP](https://github.com/MostafaHassan0/MATLAB---Junction-Simulator/archive/refs/heads/main.zip) and unpack it. Keep the subfolders together.
 
-Other entry points:
+**Run it:** make the project folder the current folder in MATLAB and run:
 
-- `run_examples` simulates four devices without the GUI and saves PNGs in `figs/`. It also runs in GNU Octave.
-- `run_tests` checks the physics core against the M&K Ch. 4 formulas ($V_{bi}$, $W$, $\mathcal{E}_{max}$, $C_j$, the InP/InGaAs offset and the QFL split $qV$). All ten checks passed in Octave 8.
-- **Open in figure windows** and **Save PNGs...** in the app give normal figures you can edit, zoom or export.
-- **Full screen:** right-click any plot and choose *Full screen*, or press **Full screen (current tab)** to blow up the plots of the tab you are looking at. Press `Esc` (or the button in the corner) to leave.
-- **Save preset...** stores the current layers, doping, widths and biases as a `.json` file in `presets/`. Your presets appear in the Preset list marked with `*`, and **Delete preset** removes the selected one. You can copy preset files between machines or edit them by hand.
+```matlab
+JunctionSimulatorApp
+```
 
-## Controls
+Then pick a preset or set your own layers. With **Live update** on, every change re-solves in about 0.2 to 1 s.
+
+## Using the app
 
 | Control | What it does |
 | --- | --- |
-| Layer 1, 2, 3 material | Any file in `materials/`. Set layer 3 to `none` for a 2-layer junction. |
-| Donors / Acceptors | n-type or p-type. Same type on both sides gives an isotype junction (n-N or p-P). |
-| N (cm^-3) | Doping, typed like `1e17`. |
-| W (um) | Layer width. With **Automatic layer widths** the app picks room for the depletion regions; the transistor base gets its equilibrium depletion plus 100 nm, so reverse bias on the collector visibly shrinks the neutral base (Early effect). |
-| J1, J2 bias | Magnitude in volts plus Forward or Reverse. Forward means the p side is positive. For an isotype junction, forward means the right layer is positive. For a transistor, J1 is emitter-base and J2 is base-collector, so forward-active is J1 Forward and J2 Reverse. |
+| Preset | Built-in devices plus your own saved presets (marked `*`) |
+| Layer 1, 2, 3 material | Any file in `materials/`. Set layer 3 to `none` for a two-layer junction |
+| Donors / Acceptors | n-type or p-type. The same type on both sides gives an isotype junction |
+| N (cm^-3) | Doping, typed like `1e17` |
+| W (um) | Layer width. **Automatic layer widths** picks room for the depletion regions; for a transistor the base is thin, so reverse bias on the collector visibly shrinks it (Early effect) |
+| J1, J2 bias | Magnitude plus *Forward* or *Reverse*. Forward = p side positive (isotype: right layer positive). In a transistor J1 is base-emitter and J2 is base-collector, so normal operation is J1 *Forward*, J2 *Reverse* |
+| Plot, **Open in window**, **Open maximized** | Open one plot alone in its own window. You can also right-click any plot |
+| **Save preset...**, **Delete preset** | Store the current setup as a file in `presets/`, or remove a saved one |
+| **Save PNGs...** | Three PNG files of all plots (desktop MATLAB only) |
 
-Presets: Si pn diode (equilibrium, 0.5 V forward, 5 V reverse), N-AlGaAs/p-GaAs, n-InP/n-InGaAs isotype, Si npn and pnp BJT, InP/InGaAs SHBT, InP/InGaAs/InP DHBT (the project's Chau-style structure), GaInP/GaAs HBT and Si/SiGe/Si HBT.
+Plot windows are snapshots: change the inputs and open the plot again to compare two cases side by side. Saved presets are plain `.json` files in `presets/`; send one to a classmate and they drop it into their own `presets/` folder.
 
-## The materials folder
+Built-in presets: Si pn diode (equilibrium, 0.5 V forward, 5 V reverse), N-AlGaAs / p-GaAs, n-InP / n-InGaAs isotype, Si npn and pnp BJT, InP/InGaAs SHBT, InP/InGaAs/InP DHBT, GaInP/GaAs HBT, Si/SiGe/Si HBT.
 
-Each material is one MATLAB function file in `materials/` that returns a struct at 300 K:
+## Documentation
 
-| Field | Meaning |
+Everything is explained in [documentation/](documentation/README.md):
+
+| | |
 | --- | --- |
-| `name` | Name shown in the selectors |
-| `Eg`, `chi` | Band gap and electron affinity (eV) |
-| `eps_r` | Relative permittivity |
-| `Nc`, `Nv` | Effective densities of states (cm^-3) |
-| `mu_n`, `mu_p` | Caughey-Thomas mobility: `mu_max`, `mu_min`, `N_ref`, `alpha` |
-| `tau_n0`, `tau_p0`, `N_srh` | Lifetime $\tau = \tau_0/(1 + N/N_{srh})$ |
-| `ni` | Computed from $N_c$, $N_v$, $E_g$ |
-| `ni_override` | Leave empty, or set a value (for example `1.45e10` for Si to match the book). $N_c$ and $N_v$ are then scaled by the same factor. |
+| [User guide](documentation/user-guide.md) | controls, presets, plot windows, things to try, troubleshooting |
+| [Architecture](documentation/architecture.md) | how the code fits together, data structures, using it from scripts |
+| [Core calculations](documentation/README.md#the-calculation-core) | one page per file in `core/`: what it computes and how |
+| [Plots](documentation/README.md#the-plots-plots) | how each plot is built |
+| [Materials](documentation/materials.md) | the material file format, adding a material or band offset |
+| [Physics and limits](documentation/physics-and-limits.md) | model summary, sign conventions, what is not modelled |
+| [Tests](documentation/testing.md) | checks against textbook formulas |
 
-Included: Si, Ge, GaAs, Al0.3Ga0.7As, In0.53Ga0.47As, InP, Ga0.51In0.49P, In0.52Al0.48As and strained Si0.8Ge0.2. The source is noted at the top of each file. Values for the ternaries are approximate, so check them against the Ioffe database before quoting them. To add a material, copy `Si.m`, rename the file and the function, change the numbers, and restart the app.
+## Materials
 
-Band offsets: by default the app uses Anderson's rule ($\Delta E_c = \chi_1 - \chi_2$). `materials/pairs/band_offsets.m` overrides it for measured pairs. InP/InGaAs uses $\Delta E_c = 0.39\,\Delta E_g \approx 0.23$ eV (Forrest et al. 1984, the paper in the Project folder), InAlAs/InGaAs uses 0.73 and AlGaAs/GaAs uses 0.65.
+Each material is one file in `materials/` (300 K values): band gap, electron affinity, permittivity, densities of states, mobility and lifetime parameters. Included: Si, Ge, GaAs, Al0.3Ga0.7As, In0.53Ga0.47As, InP, Ga0.51In0.49P, In0.52Al0.48As and strained Si0.8Ge0.2. Band offsets follow Anderson's rule unless a measured value is listed in `materials/pairs/band_offsets.m` (InP/InGaAs, InAlAs/InGaAs, AlGaAs/GaAs). To add a material, copy `Si.m`, rename it, change the numbers and restart the app; see [materials.md](documentation/materials.md). Values for the ternaries are approximate, so check them against the Ioffe database before quoting results.
 
-## Physics (what the code solves)
+## Project layout
 
-All files are in `core/`.
-
-1. **Neutral layers** (`jsim_eta_neutral`). Solves $n - p = N_d - N_a$ with Fermi-Dirac statistics, $n = N_c F_{1/2}\big((E_{Fn} - E_c)/kT\big)$ and $p = N_v F_{1/2}\big((E_v - E_{Fp})/kT\big)$. This gives $E_F - E_c$ and the work function $W = \chi - (E_F - E_c)$ of each layer.
-2. **Bias.** Layer 1 sets $E_F = 0$. Forward bias $V$ on a junction lowers the p side's Fermi level by $qV$ relative to the n side.
-3. **Depletion approximation** (`jsim_junction`, M&K Sec. 4.2 in heterojunction form). With $V_t = V_{bi} - V_a$:
-
-$$x_1 = \sqrt{\frac{2\varepsilon_1\varepsilon_2 N_2 V_t}{q N_1(\varepsilon_1 N_1 + \varepsilon_2 N_2)}}, \qquad x_2 = x_1\frac{N_1}{N_2}$$
-
-$$\mathcal{E}_{max} = \frac{q N_1 x_1}{\varepsilon_1}, \qquad C_j = \sqrt{\frac{q\,\varepsilon_1\varepsilon_2 N_1 N_2}{2(\varepsilon_1 N_1 + \varepsilon_2 N_2)V_t}}$$
-
-4. **Quasi-Fermi levels** (Shockley assumptions). The majority QFL is flat in each layer. Both QFLs are flat across a pn depletion region. In a neutral region the minority QFL follows the diffusion solution, with $\Delta n = n_0(e^{qV/kT} - 1)$ at the depletion edge and $\Delta n = 0$ at the contact:
-
-$$\Delta n(x) = \frac{\Delta n_L \sinh\big((W_q - s)/L\big) + \Delta n_R \sinh(s/L)}{\sinh(W_q/L)}$$
-
-5. **Poisson's equation** (`jsim_solve_poisson`). Solves $\frac{d}{dx}\big(\varepsilon\,\frac{d\psi}{dx}\big) = -q(p - n + N_d - N_a)$ by Newton iteration on a grid refined near each interface, with $E_c = -q\psi - \chi$. So the band spikes and notches at heterojunctions, the Debye tails and the accumulation layers all come out of the solution and are not drawn by hand.
-6. **I-V** (`jsim_iv`). For the diode, Shockley diffusion with finite neutral widths ($\coth(W/L)$) plus SCR recombination and generation, $q n_i x/(2\tau)\,(e^{qV/2kT} - 1)$. For the transistor, Ebers-Moll from base minority diffusion, with the neutral base width taken from both depletion regions (Early effect), back-injection into the emitter, and EB space-charge recombination in $I_B$.
-7. **C-V** (`jsim_cv`). Uses $C_j(V)$ from step 3, and $1/C_j^2$ is linear with intercept $V_{bi}$.
-
-## Limits to keep in mind
-
-- Drift-diffusion transport is not solved self-consistently. The QFLs are imposed (Shockley), which is fine at low injection. The app warns you when forward bias approaches $V_{bi}$.
-- There is no thermionic-emission limit at a conduction-band spike. The DHBT spike shows on the band diagram but does not reduce the I-V.
-- There is no bandgap narrowing, incomplete ionisation, impact ionisation (breakdown), velocity saturation or Kirk effect.
-- Everything is at T = 300 K.
-- Si uses $n_i \approx 1.1\times10^{10}$ cm^-3 (Sze). The book uses $1.45\times10^{10}$; see `ni_override` above.
-
-## Folder layout
-
-```
-JunctionSimulatorApp.m   the GUI (run this)
-run_examples.m           batch example, saves PNGs to figs/
-run_tests.m              checks against textbook formulas
+```text
+JunctionSimulatorApp.m   the app (run this)
+core/                    physics and numerics: device build, junction, Poisson, I-V, C-V, summary
+plots/                   one drawing function per plot; each works on any axes
 materials/               one .m file per material (300 K)
 materials/pairs/         measured band-offset overrides
-core/                    physics: device build, junction, Poisson, I-V, C-V, summary
-plots/                   one function per plot (works on uiaxes and normal axes)
-figs/                    example output from run_examples (made in Octave) and can put saved pngs in it (only for desktop MATLAB)
-tests/                   checks against textbook formulas and a batch example, saves PNGs to figs/
-```                        
+presets/                 your saved presets (.json)
+tests/                   run_tests.m (checks against textbook formulas), run_examples.m (batch run, saves PNGs to figs/)
+figs/                    output of run_examples.m
+documentation/           explanations of the code, the plots and the physics
+```
+
+## Tests
+
+```matlab
+run('tests/run_tests.m')      % compares the solver with Muller & Kamins Ch. 4 formulas
+run('tests/run_examples.m')   % simulates four devices and saves PNGs to figs/
+```
+
+## Limits
+
+The model is 1-D, abrupt, uniformly doped, at 300 K. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown, Kirk effect or series resistance. Si uses $n_i \approx 1.1\times10^{10}$ cm^-3 (Sze) while the Muller & Kamins book uses $1.45\times10^{10}$; set `ni_override` in `materials/Si.m` to match the book. Full list: [physics-and-limits.md](documentation/physics-and-limits.md).

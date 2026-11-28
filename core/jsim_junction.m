@@ -13,7 +13,8 @@ dpsi   = (EFr + B.Wf) - (EFl + A.Wf);         % psi_left - psi_right (V)
 dpsi0  = B.Wf - A.Wf;                         % same, at equilibrium
 J.kind = [A.type B.type];
 J.isPN = A.type ~= B.type;
-J.Va   = (EFl - EFr)*(A.type == 'p') + (EFr - EFl)*(A.type == 'n');  % forward-positive bias
+J.Va   = EFl - EFr;                           % forward-positive bias (n|p and isotype)
+if A.type == 'p' && B.type == 'n', J.Va = -J.Va; end
 J.warn = '';
 if J.isPN
     s = 1; if A.type == 'p', s = -1; end       % field points from n to p

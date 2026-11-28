@@ -1,5 +1,5 @@
 % RUN_TESTS  Check the physics core against textbook (M&K Ch. 4) formulas.
-root = fileparts(mfilename('fullpath'));
+root = fileparts(fileparts(mfilename('fullpath')));   % project folder (this file is in tests/)
 addpath(fullfile(root, 'core'), fullfile(root, 'plots'));
 M = jsim_load_materials(root); C = jsim_const(); q = C.q; kT = C.kT;
 ok = true;

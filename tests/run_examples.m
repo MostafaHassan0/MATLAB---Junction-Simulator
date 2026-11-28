@@ -1,7 +1,7 @@
 % RUN_EXAMPLES  Simulate a few devices without the GUI and save the plots
 % as PNG files in ./figs.  Edit the list to try your own stacks.
 % Works in MATLAB and in GNU Octave.
-root = fileparts(mfilename('fullpath'));
+root = fileparts(fileparts(mfilename('fullpath')));   % project folder (this file is in tests/)
 addpath(fullfile(root, 'core'), fullfile(root, 'plots'));
 M = jsim_load_materials(root);
 out = fullfile(root, 'figs'); if ~exist(out, 'dir'), mkdir(out); end

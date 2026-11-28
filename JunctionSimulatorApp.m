@@ -24,7 +24,7 @@ typeItems = {'Donors (n-type)', 'Acceptors (p-type)'};
 R = [];                                   % last simulation result
 
 % ---------------------------------------------------------------- presets
-% built-in presets + your own saved presets (one .json file each in ./presets)
+% built-in presets + saved presets (one .json file each in ./presets)
 presetDir = fullfile(root, 'presets');
 if ~isfolder(presetDir), mkdir(presetDir); end
 P = [presets(), loadCustomPresets(presetDir)];
@@ -36,8 +36,8 @@ gl.ColumnWidth = {350, '1x'}; gl.Padding = [6 6 6 6];
 
 % ---------------------------------------------------------------- controls
 cp = uipanel(gl, 'Title', 'Device'); cp.Layout.Row = 1; cp.Layout.Column = 1;
-g  = uigridlayout(cp, [28 4]);
-g.RowHeight = [repmat({24}, 1, 21), {'1x'}, repmat({24}, 1, 6)];
+g  = uigridlayout(cp, [29 4]);
+g.RowHeight = [repmat({24}, 1, 22), {'1x'}, repmat({24}, 1, 6)];
 g.ColumnWidth = {'1.25x', '1x', '1x', '0.85x'}; g.RowSpacing = 5; g.Padding = [8 8 8 8];
 
 lbl(1, 1, 'Preset');
@@ -85,18 +85,23 @@ lbl(14, [1 4], 'Forward = p side positive (isotype: right side positive).');
 
 cbLive = uicheckbox(g, 'Text', 'Live update', 'Value', true); put(cbLive, 15, [1 2]);
 b = uibutton(g, 'Text', 'Update', 'ButtonPushedFcn', @(~,~) runSim()); put(b, 15, [3 4]);
-b = uibutton(g, 'Text', 'Open in figure windows', 'ButtonPushedFcn', @(~,~) popOut()); put(b, 16, [1 2]);
-b = uibutton(g, 'Text', 'Save PNGs...', 'ButtonPushedFcn', @(~,~) savePNG()); put(b, 16, [3 4]);
-
-b = uibutton(g, 'Text', 'Full screen (current tab)', 'ButtonPushedFcn', @(~,~) fullScreen('tab')); put(b, 17, [1 4]);
-b = uibutton(g, 'Text', 'Save preset...', 'ButtonPushedFcn', @(~,~) savePreset()); put(b, 18, [1 2]);
-b = uibutton(g, 'Text', 'Delete preset', 'ButtonPushedFcn', @(~,~) deletePreset()); put(b, 18, [3 4]);
+lbl(16, 1, 'Plot');
+plotNames = {'Band diagram', 'Electric field', 'Electrostatic potential', 'Charge density', ...
+    'Carrier densities', 'Band line-up before contact', 'I-V 1 (diode log / Gummel)', ...
+    'I-V 2 (diode linear / output curves)', 'C-V 1 (Cj vs V)', 'C-V 2 (1/Cj^2 vs V)'};
+ddOpen = uidropdown(g, 'Items', plotNames, 'ItemsData', 1:numel(plotNames), 'Value', 1);
+put(ddOpen, 16, [2 4]);
+b = uibutton(g, 'Text', 'Open in window', 'ButtonPushedFcn', @(~,~) openPlot(ddOpen.Value, false)); put(b, 17, [1 2]);
+b = uibutton(g, 'Text', 'Open maximized', 'ButtonPushedFcn', @(~,~) openPlot(ddOpen.Value, true)); put(b, 17, [3 4]);
+b = uibutton(g, 'Text', 'Save PNGs... (desktop MATLAB)', 'ButtonPushedFcn', @(~,~) savePNG()); put(b, 18, [1 4]);
+b = uibutton(g, 'Text', 'Save preset...', 'ButtonPushedFcn', @(~,~) savePreset()); put(b, 19, [1 2]);
+b = uibutton(g, 'Text', 'Delete preset', 'ButtonPushedFcn', @(~,~) deletePreset()); put(b, 19, [3 4]);
 
 lblKind = uilabel(g, 'Text', '', 'FontWeight', 'bold', 'WordWrap', 'on');
-put(lblKind, [19 20], [1 4]);
-h = lbl(21, [1 4], 'Notes'); h.FontWeight = 'bold';
+put(lblKind, [20 21], [1 4]);
+h = lbl(22, [1 4], 'Notes'); h.FontWeight = 'bold';
 taNotes = uitextarea(g, 'Editable', 'off', 'FontSize', 11);
-put(taNotes, [22 28], [1 4]);
+put(taNotes, [23 29], [1 4]);
 
 % ---------------------------------------------------------------- plots
 tg = uitabgroup(gl); tg.Layout.Row = 1; tg.Layout.Column = 2;
@@ -112,12 +117,12 @@ t4 = uitab(tg, 'Title', 'Summary');
 g4 = uigridlayout(t4, [1 1]);
 taSum = uitextarea(g4, 'Editable', 'off', 'FontName', 'Consolas', 'FontSize', 12);
 
-% right-click any plot -> Full screen (Esc leaves full screen)
+% right-click any plot -> open it alone in its own window
 plotAxes = [ax, {axI1, axI2, axC1, axC2}];
-plotKind = {1, 2, 3, 4, 5, 6, 'iv', 'iv', 'cv', 'cv'};
 for k = 1:numel(plotAxes)
     cm = uicontextmenu(fig);
-    uimenu(cm, 'Text', 'Full screen', 'MenuSelectedFcn', @(~,~) fullScreen(plotKind{k}));
+    uimenu(cm, 'Text', 'Open in new window', 'MenuSelectedFcn', @(~,~) openPlot(k, false));
+    uimenu(cm, 'Text', 'Open maximized', 'MenuSelectedFcn', @(~,~) openPlot(k, true));
     plotAxes{k}.ContextMenu = cm;
 end
 
@@ -221,39 +226,31 @@ applyPreset();
         if isempty(i), ddPreset.Value = '(custom)'; else, ddPreset.Value = P(i).label; end
     end
 
-    function fullScreen(kind)
-        % kind: 1..6 one position plot, 'iv', 'cv', or 'tab' (whatever tab is showing)
+    function openPlot(idx, maximize)
+        % Open plot number idx (see plotNames) alone in its own window.  The window
+        % is a uifigure, the same kind of window as the app itself.
+        % It is a snapshot of the current result; use it again after changing inputs.
         if isempty(R), return; end
-        if strcmp(kind, 'tab')
-            switch find(tg.SelectedTab == [t1 t2 t3 t4], 1)
-                case 1, kind = 0;
-                case 2, kind = 'iv';
-                case 3, kind = 'cv';
-                otherwise, return
-            end
-        end
-        f = figure('Color', 'w', 'NumberTitle', 'off', 'Name', 'Junction plot - full screen', ...
-            'Visible', 'off', 'MenuBar', 'none', 'ToolBar', 'figure');
         fcn = {@jsim_plot_bands, @jsim_plot_field, @jsim_plot_potential, ...
                @jsim_plot_charge, @jsim_plot_carriers, @jsim_plot_alignment};
-        if isnumeric(kind) && kind == 0          % all six position plots
-            for k = 1:6, fcn{k}(subplot(2, 3, k, 'Parent', f), R); end
-        elseif isnumeric(kind)                   % one position plot
-            fcn{kind}(axes('Parent', f), R);
-        elseif strcmp(kind, 'iv')
-            jsim_plot_iv(subplot(1, 2, 1, 'Parent', f), subplot(1, 2, 2, 'Parent', f), R);
+        w = uifigure('Name', sprintf('%s - %s', plotNames{idx}, R.dev.kind), 'Position', [80 60 1100 700]);
+        if idx <= 6, wg = uigridlayout(w, [1 1]); else, wg = uigridlayout(w, [1 2]); end
+        wg.Padding = [8 8 8 8];
+        a1 = uiaxes(wg);
+        if idx <= 6
+            fcn{idx}(a1, R);
         else
-            jsim_plot_cv(subplot(1, 2, 1, 'Parent', f), subplot(1, 2, 2, 'Parent', f), R);
+            a2 = uiaxes(wg);
+            if idx <= 8, jsim_plot_iv(a1, a2, R); else, jsim_plot_cv(a1, a2, R); end
+            if mod(idx, 2) == 1, keep = a1; drop = a2; else, keep = a2; drop = a1; end
+            delete(drop);
+            keep.Layout.Column = 1; wg.ColumnWidth = {'1x'};
         end
-        uicontrol(f, 'Style', 'pushbutton', 'String', 'Exit full screen (Esc)', 'Units', 'normalized', ...
-            'Position', [0.85 0.968 0.14 0.028], 'Callback', @(~,~) close(f));
-        f.KeyPressFcn = @(~, e) escClose(f, e);
-        try, f.WindowState = 'fullscreen'; catch, f.WindowState = 'maximized'; end
-        f.Visible = 'on';
-    end
-
-    function escClose(f, e)
-        if strcmp(e.Key, 'escape'), close(f); end
+        if maximize
+            % WindowState is not supported in MATLAB Online, so size the window first
+            sz = get(groot, 'ScreenSize'); w.Position = [1 1 sz(3) max(sz(4) - 80, 300)];
+            try, w.WindowState = 'maximized'; catch, end
+        end
     end
 
     function changed()
@@ -329,11 +326,6 @@ applyPreset();
         if isempty(notes), notes = {'No warnings.'}; end
         taNotes.Value = notes(:);
         taSum.Value = R.summary(:);
-    end
-
-    function popOut()
-        if isempty(R), return; end
-        jsim_plot_all(R, 'on');
     end
 
     function savePNG()  % Only works for desktop MATLAB, not MATLAB Online.
