@@ -131,6 +131,8 @@ run('tests/run_tests.m')      % compares the solver with Muller & Kamins Ch. 4 f
 run('tests/run_examples.m')   % simulates four devices and saves PNGs to figs/
 ```
 
+For setup, branch and commit conventions, testing, documentation, version releases, and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Limits
 
 The model is 1-D at 300 K, with uniform layers joined by abrupt or graded junctions. The quasi-Fermi levels are imposed (Shockley, low injection), not solved from the continuity equations; there is no thermionic emission over band spikes, bandgap narrowing, breakdown current, Kirk effect or series resistance. The breakdown voltage is a [doping-based estimate](documentation/core/breakdown.md) with a warning, good to tens of percent. Si uses the values of the Muller & Kamins book ($n_i = 1.45\times10^{10}$ cm^-3), see [materials.md](documentation/materials.md). Full list: [physics-and-limits.md](documentation/physics-and-limits.md).
